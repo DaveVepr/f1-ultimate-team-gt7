@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=20261217e" />
-  <link rel="stylesheet" href="./css/walkout.css?v=20261217e" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261217f" />
+  <link rel="stylesheet" href="./css/walkout.css?v=20261217f" />
 </head>
 <body>
 
@@ -303,14 +303,15 @@
             <span class="gt-radio-tag">PIT RADIO</span>
             <div id="raceRadioText" class="gt-radio-text">Čekáme na startovní sekvenci FIA...</div>
           </div>
+          <div id="raceEventLog" class="f1-race-log"></div>
         </div>
 
-        <div class="col-4 gt-race-panel" style="padding:14px;display:flex;flex-direction:column">
-          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.5);padding:0 6px 8px;border-bottom:1px solid rgba(255,255,255,0.1);text-transform:uppercase">
-            <span>Pořadí (20 vozů)</span>
-            <span>Odstup · Pneu</span>
+        <div class="col-4 gt-race-panel f1-timing-panel" style="padding:12px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.65);padding:0 6px 8px;border-bottom:2px solid #e10600;text-transform:uppercase">
+            <span>POŘADÍ (20 VOZŮ)</span>
+            <button type="button" id="btnGapMode" onclick="toggleTimingGapMode()" class="f1-gap-toggle num">LEADER</button>
           </div>
-          <div id="raceTimingTower" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto;padding-right:3px"></div>
+          <div id="raceTimingTower" style="margin-top:6px;display:flex;flex-direction:column;gap:3px;max-height:435px;overflow-y:auto;padding-right:3px"></div>
         </div>
       </div>
 
@@ -707,18 +708,19 @@
   </div>
 
   <!-- Ordered Scripts -->
-  <script src="./js/data.js?v=20261217e"></script>
-  <script src="./js/portraits.js?v=20261217e"></script>
-  <script src="./js/pack-art.js?v=20261217e"></script>
-  <script src="./js/event-art.js?v=20261217e"></script>
-  <script src="./js/track-art.js?v=20261217e"></script>
-  <script src="./js/audio.js?v=20261217e"></script>
-  <script src="./js/cards.js?v=20261217e"></script>
-  <script src="./js/walkout.js?v=20261217e"></script>
-  <script src="./js/fut-modes.js?v=20261217e"></script>
-  <script src="./js/qualifying.js?v=20261217e"></script>
-  <script src="./js/cutscene.js?v=20261217e"></script>
-  <script src="./js/race.js?v=20261217e"></script>
-  <script src="./js/app.js?v=20261217e"></script>
+  <script src="./js/data.js?v=20261217f"></script>
+  <script src="./js/portraits.js?v=20261217f"></script>
+  <script src="./js/pack-art.js?v=20261217f"></script>
+  <script src="./js/event-art.js?v=20261217f"></script>
+  <script src="./js/track-art.js?v=20261217f"></script>
+  <script src="./js/audio.js?v=20261217f"></script>
+  <script src="./js/cards.js?v=20261217f"></script>
+  <script src="./js/walkout.js?v=20261217f"></script>
+  <script src="./js/fut-modes.js?v=20261217f"></script>
+  <script src="./js/events-db.js?v=20261217f"></script>
+  <script src="./js/qualifying.js?v=20261217f"></script>
+  <script src="./js/cutscene.js?v=20261217f"></script>
+  <script src="./js/race.js?v=20261217f"></script>
+  <script src="./js/app.js?v=20261217f"></script>
 </body>
 </html>

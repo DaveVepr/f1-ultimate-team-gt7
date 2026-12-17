@@ -2,15 +2,50 @@
    F1 ULTIMATE TEAM — PADDOCK EDITION
    5B. Interactive Qualifying Session (Q1/Q2/Q3 Hotlap Shootout)
        - Tyre & Engine Mode selection for both drivers
-       - Live 20-Car Timing Tower with formatted lap times & gaps
-       - Interactive Apex / Purple Sector Timing Minigame
-       - Qualifying Tactical Events (Traffic, Slipstream Tow, Rain Shower, Yellow Flag)
-       - Feeds exact Starting Grid directly into 4-Act Broadcast Cutscene & Race
+       - 3 Distinct Qualifying Minigames (Apex Precision, Braking Point, Tyre Warm-Up)
+       - 38 Qualifying Tactical Events from QUALI_EVENTS_DB with Outcome Feedback!
+       - Feeds exact Starting Grid & Lap Times directly into Broadcast Cutscene & Race
    ========================================================================== */
 
 let qualiState = null;
 let qualiMiniAnim = null;
 let qualiKeyHandler = null;
+
+const QUALI_MINIGAMES = [
+  {
+    id: 'apex',
+    kicker: 'MINIHRA // SEKTOR 2 — IDEÁLNÍ APEX',
+    title: 'Zastav telemetrický kurzor ve fialové zóně apexu!',
+    desc: 'Stiskni MEZERNÍK nebo tlačítko níže přesně na vrcholu zatáčky.',
+    btn: 'ZAMKNOUT APEX (MEZERNÍK)',
+    purpleLabel: 'FIALOVÝ APEX! (−0.450 s)',
+    greenLabel: 'ZELENÝ SEKTOR (−0.180 s)',
+    missLabel: 'PROBRZDĚNÍ V APEXU (+0.280 s)',
+    speed: 138
+  },
+  {
+    id: 'braking',
+    kicker: 'MINIHRA // ZATÁČKA 1 — BRZDNÝ BOD 100 M',
+    title: 'Sešlápni brzdy v přesném bodě brzdné zóny!',
+    desc: 'Pozdní brzdy ve fialovém okně ušetří téměř půl sekundy.',
+    btn: 'BRZDIT TEĎ! (MEZERNÍK)',
+    purpleLabel: 'DOKONALÉ BRZDY NA 95 M! (−0.460 s)',
+    greenLabel: 'ČISTÉ BRZDĚNÍ (−0.190 s)',
+    missLabel: 'ZABLOKOVÁNÍ PŘEDNÍHO KOLA (+0.290 s)',
+    speed: 148
+  },
+  {
+    id: 'warmup',
+    kicker: 'MINIHRA // OUT-LAP — TEPLOTA PNEUMATIK',
+    title: 'Dostaň pneumatiky přesně do okna 98 °C!',
+    desc: 'Tref ideální teplotní pásmo před nájezdem na cílovou rovinku.',
+    btn: 'ZAMKNOUT TEPLOTU (MEZERNÍK)',
+    purpleLabel: 'IDEÁLNÍ TEPLOTA 98 °C! (−0.440 s)',
+    greenLabel: 'DOBRÁ PŘILNAVOST (−0.170 s)',
+    missLabel: 'STUDENÉ / PŘEHŘÁTÉ PNEU (+0.260 s)',
+    speed: 130
+  }
+];
 
 function formatLapTime(sec) {
   const mins = Math.floor(sec / 60);
@@ -62,23 +97,21 @@ function openQualifyingSession() {
     baseSec,
     weather: isWet ? 'wet' : 'dry',
     rainPct: isWet ? Math.round(70 + Math.random() * 25) : Math.round(gp.rainChance * 40),
-    phase: 'setup', // setup | minigame | event | results
+    phase: 'setup', // setup | minigame | event | outcome | results
     tyres: [isWet ? 'I' : 'S', isWet ? 'I' : 'S'],
     engine: ['quali', 'quali'],
+    minigameCfg: QUALI_MINIGAMES[Math.floor(Math.random() * QUALI_MINIGAMES.length)],
     minigameDelta: 0,
     minigameLabel: '',
     eventDelta: [0, 0],
-    eventLabel: '',
+    eventOutcome: null,
     activeEvent: null,
     miniPos: 0,
     miniDir: 1,
     miniStopped: false,
     entries: baseGrid.grid.map(item => ({
       ...item,
-      lapSec: baseSec + (95 - item.effOvr) * 0.085 + (Math.random() - 0.5) * 0.45,
-      s1: 'yellow',
-      s2: 'yellow',
-      s3: 'yellow'
+      lapSec: baseSec + (95 - item.effOvr) * 0.085 + (Math.random() - 0.5) * 0.45
     }))
   };
 
@@ -131,11 +164,12 @@ function runQualiMinigameLoop() {
   window.addEventListener('keydown', qualiKeyHandler);
 
   let last = performance.now();
+  const speed = qualiState?.minigameCfg?.speed || 140;
   function tick(now) {
     if (!qualiState || qualiState.phase !== 'minigame' || qualiState.miniStopped) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    qualiState.miniPos += qualiState.miniDir * dt * 142;
+    qualiState.miniPos += qualiState.miniDir * dt * speed;
     if (qualiState.miniPos >= 98) {
       qualiState.miniPos = 98;
       qualiState.miniDir = -1;
@@ -159,25 +193,26 @@ function lockQualiApex() {
     qualiKeyHandler = null;
   }
 
+  const cfg = qualiState.minigameCfg;
   const dist = Math.abs(qualiState.miniPos - 50);
   if (dist <= 6.5) {
     qualiState.minigameDelta = -0.45;
-    qualiState.minigameLabel = 'FIALOVÝ SEKTOR! (-0.450 s)';
+    qualiState.minigameLabel = cfg.purpleLabel;
     SoundFX.iconFanfare();
-  } else if (dist <= 16) {
+  } else if (dist <= 16.5) {
     qualiState.minigameDelta = -0.18;
-    qualiState.minigameLabel = 'ZELENÝ SEKTOR (-0.180 s)';
+    qualiState.minigameLabel = cfg.greenLabel;
     SoundFX.chime();
   } else {
     qualiState.minigameDelta = +0.28;
-    qualiState.minigameLabel = 'PROBRZDĚNÍ V APEXU (+0.280 s)';
+    qualiState.minigameLabel = cfg.missLabel;
     SoundFX.beepLow();
   }
 
   const resEl = document.getElementById('qualiMiniFeedback');
   if (resEl) {
     resEl.textContent = qualiState.minigameLabel;
-    resEl.style.color = dist <= 6.5 ? '#c084fc' : dist <= 16 ? '#34d399' : '#f87171';
+    resEl.style.color = dist <= 6.5 ? '#c084fc' : dist <= 16.5 ? '#34d399' : '#f87171';
   }
 
   setTimeout(() => {
@@ -186,57 +221,21 @@ function lockQualiApex() {
   }, 850);
 }
 
+function formatQualiTemplate(str) {
+  const sq = calculateSquad();
+  return String(str || '')
+    .replace(/\{d1\}/g, sq.d1.name)
+    .replace(/\{d2\}/g, sq.d2.name);
+}
+
 function triggerQualiEvent() {
   if (!qualiState) return;
-  const sq = calculateSquad();
-  const events = [
-    {
-      code: 'Q3 // TRAFFIC ALERT',
-      title: 'Provoz v posledním sektoru',
-      desc: `Před ${sq.d1.name} se tvoří vláček pomalejších vozů před nájezdem do posledního měřeného kola.`,
-      choices: [
-        { label: 'Zpomalit a najít čistý vzduch', sub: 'Bezpečná stopa, mírně chladnější pneu (-0.12 s)', fn: () => { qualiState.eventDelta = [-0.12, -0.06]; qualiState.eventLabel = 'Čistý vzduch v S3'; } },
-        { label: 'Riskovat a prorazit provozem', sub: '50% šance na silný slipstream (-0.32 s) nebo ztráta (+0.25 s)', fn: () => {
-          const ok = Math.random() < 0.55;
-          qualiState.eventDelta = ok ? [-0.32, -0.15] : [0.25, 0.12];
-          qualiState.eventLabel = ok ? 'Skvělý slipstream v provozu!' : 'Zdržení za pomalejším vozem';
-        }}
-      ]
-    },
-    {
-      code: 'TEAM RADIO // SLIPSTREAM',
-      title: 'Týmový vzduchový pytel (Tow)',
-      desc: `Můžeš využít ${sq.d2.name} jako vodiče na hlavní rovince a vystřelit ${sq.d1.name} do boje o Pole Position.`,
-      choices: [
-        { label: `Dát tow pro ${sq.d1.code}`, sub: `${sq.d1.code} -0.34 s · ${sq.d2.code} +0.16 s`, fn: () => { qualiState.eventDelta = [-0.34, 0.16]; qualiState.eventLabel = `Týmový tow pro ${sq.d1.code}`; } },
-        { label: 'Oba piloti jedou čisté kolo', sub: 'Vyrovnaný výkon pro oba monoposty (-0.08 s)', fn: () => { qualiState.eventDelta = [-0.08, -0.08]; qualiState.eventLabel = 'Čisté jízdy obou vozů'; } }
-      ]
-    },
-    {
-      code: 'FIA WEATHER // TRACK EVOLUTION',
-      title: 'Vývoj trati v závěru Q3',
-      desc: 'Asfalt zrychluje každou sekundou, ale nad 3. sektorem se zvedá nárazový vítr.',
-      choices: [
-        { label: 'Vyjet jako poslední (Track Evolution)', sub: 'Maximální grip na konci okna (-0.24 s oběma)', fn: () => { qualiState.eventDelta = [-0.24, -0.20]; qualiState.eventLabel = 'Ideální načasování v závěru Q3'; } },
-        { label: 'Zajet bankovní kolo hned', sub: 'Jistota bez rizika žluté vlajky (-0.05 s)', fn: () => { qualiState.eventDelta = [-0.05, -0.05]; qualiState.eventLabel = 'Jisté bankovní kolo'; } }
-      ]
-    },
-    {
-      code: 'YELLOW FLAG // SECTOR 1',
-      title: 'Žlutá vlajka po výletu soupeře',
-      desc: 'Jeden ze soupeřů probrzdil do štěrku. Komisaři na chvíli vyvěsili žlutou vlajku.',
-      choices: [
-        { label: 'Krátce ubrat a šetřit baterii na S2/S3', sub: 'Bez rizika penalizace, silný závěr kola (-0.14 s)', fn: () => { qualiState.eventDelta = [-0.14, -0.10]; qualiState.eventLabel = 'Plný ERS v závěru kola'; } },
-        { label: 'Zůstat na plném plynu', sub: '60% šance na -0.35 s, jinak +0.40 s penalizace FIA', fn: () => {
-          const ok = Math.random() < 0.6;
-          qualiState.eventDelta = ok ? [-0.35, -0.18] : [0.40, 0.15];
-          qualiState.eventLabel = ok ? 'Zelená vlajka včas — rekordní sektor!' : 'Penalizace FIA za nerespektování žluté';
-        }}
-      ]
-    }
-  ];
-
-  qualiState.activeEvent = events[Math.floor(Math.random() * events.length)];
+  const db = (typeof QUALI_EVENTS_DB !== 'undefined' && QUALI_EVENTS_DB.length) ? QUALI_EVENTS_DB : [];
+  if (!db.length) {
+    finalizeQualifyingResults();
+    return;
+  }
+  qualiState.activeEvent = db[Math.floor(Math.random() * db.length)];
   qualiState.phase = 'event';
   SoundFX.beepLow();
   renderQualifyingOverlay();
@@ -245,9 +244,18 @@ function triggerQualiEvent() {
 function chooseQualiEventOption(idx) {
   if (!qualiState || !qualiState.activeEvent) return;
   const ch = qualiState.activeEvent.choices[idx];
-  if (ch && ch.fn) ch.fn();
-  SoundFX.click();
-  finalizeQualifyingResults();
+  const res = ch && ch.resolve ? ch.resolve() : { delta: [0, 0], status: 'ok', headline: 'ROZHODNUTÍ PROVEDENO', detail: '' };
+  qualiState.eventDelta = res.delta || [0, 0];
+  qualiState.eventOutcome = {
+    status: res.status || 'ok',
+    headline: formatQualiTemplate(res.headline),
+    detail: formatQualiTemplate(res.detail)
+  };
+  qualiState.phase = 'outcome';
+  if (res.status === 'great') SoundFX.iconFanfare();
+  else if (res.status === 'bad') SoundFX.beepLow();
+  else SoundFX.chime();
+  renderQualifyingOverlay();
 }
 
 function finalizeQualifyingResults() {
@@ -262,7 +270,7 @@ function finalizeQualifyingResults() {
 
       let tyreBonus = 0;
       if (q.weather === 'wet') {
-        tyreBonus = (tyre === 'I') ? -0.45 : +1.35; // slicks on wet lose heavily
+        tyreBonus = (tyre === 'I') ? -0.45 : +1.35;
       } else {
         tyreBonus = tyre === 'S' ? -0.35 : tyre === 'M' ? 0.0 : tyre === 'H' ? +0.35 : +1.4;
       }
@@ -272,11 +280,7 @@ function finalizeQualifyingResults() {
       const evt = q.eventDelta[slot] || 0;
 
       item.lapSec = q.baseSec + (95 - item.effOvr) * 0.085 + tyreBonus + engBonus + wetSkill + mini + evt + (Math.random() - 0.5) * 0.18;
-      item.s1 = mini < -0.25 ? 'purple' : 'green';
-      item.s2 = mini < -0.3 ? 'purple' : mini < 0 ? 'green' : 'yellow';
-      item.s3 = evt < -0.2 ? 'purple' : evt <= 0 ? 'green' : 'yellow';
     } else {
-      // AI qualifying lap
       const wetDelta = q.weather === 'wet' ? -(item.driver.stats.des - 75) * 0.012 : 0;
       item.lapSec = q.baseSec + (95 - item.effOvr) * 0.085 + wetDelta + (Math.random() - 0.5) * 0.42;
     }
@@ -289,7 +293,6 @@ function finalizeQualifyingResults() {
     item.qualiGapStr = idx === 0 ? 'POLE' : `+${(item.lapSec - poleSec).toFixed(3)}s`;
   });
 
-  // Lock official Qualifying Grid into pendingRaceGrid for the Broadcast Cutscene & Race!
   pendingRaceGrid = {
     gpId: q.gp.id,
     diff: q.diff,
@@ -325,7 +328,6 @@ function renderQualifyingOverlay() {
   };
 
   ov.classList.remove('hidden');
-
   let bodyHtml = '';
 
   if (q.phase === 'setup') {
@@ -381,27 +383,28 @@ function renderQualifyingOverlay() {
       </div>
     `;
   } else if (q.phase === 'minigame') {
+    const cfg = q.minigameCfg;
     bodyHtml = `
       <div class="f1-quali-panel f1-q-center">
-        <div class="f1-q-kicker" style="color:#c084fc">MINIHRA // SEKTOR 2 — IDEÁLNÍ APEX</div>
-        <h3 class="f1-q-h3">Zastav telemetrický kurzor ve fialové zóně!</h3>
-        <p style="color:#94a3b8;font-size:13px;margin:0 0 20px">Stiskni <b>MEZERNÍK</b> nebo klikni na tlačítko níže v přesném okamžiku průjezdu apexem.</p>
+        <div class="f1-q-kicker" style="color:#c084fc">${cfg.kicker}</div>
+        <h3 class="f1-q-h3">${cfg.title}</h3>
+        <p style="color:#94a3b8;font-size:13px;margin:0 0 20px">${cfg.desc}</p>
 
         <div class="f1-timing-bar-wrap">
-          <div class="f1-timing-zone green" style="left:34%;width:32%"></div>
+          <div class="f1-timing-zone green" style="left:33.5%;width:33%"></div>
           <div class="f1-timing-zone purple" style="left:43.5%;width:13%"></div>
           <div id="qualiApexCursor" class="f1-timing-cursor" style="left:${q.miniPos}%"></div>
         </div>
         <div class="f1-timing-legend num">
-          <span style="color:#f87171">PROBRZDĚNÍ (+0.28s)</span>
-          <span style="color:#34d399">ZELENÝ SEKTOR (-0.18s)</span>
-          <span style="color:#c084fc">FIALOVÝ SEKTOR (-0.45s)</span>
+          <span style="color:#f87171">CHYBA (+0.28s)</span>
+          <span style="color:#34d399">ZELENÝ SEKTOR (−0.18s)</span>
+          <span style="color:#c084fc">FIALOVÝ SEKTOR (−0.45s)</span>
         </div>
 
         <button type="button" onclick="lockQualiApex()" class="f1-q-primary-btn" style="margin-top:20px;min-width:260px">
-          ZAMKNOUT APEX (MEZERNÍK)
+          ${cfg.btn}
         </button>
-        <div id="qualiMiniFeedback" class="num" style="margin-top:14px;font-size:17px;font-weight:900;min-height:24px;letter-spacing:0.06em"></div>
+        <div id="qualiMiniFeedback" class="num" style="margin-top:14px;font-size:16px;font-weight:800;min-height:24px;letter-spacing:0.04em"></div>
       </div>
     `;
   } else if (q.phase === 'event' && q.activeEvent) {
@@ -409,16 +412,30 @@ function renderQualifyingOverlay() {
     bodyHtml = `
       <div class="f1-quali-panel">
         <div class="f1-q-kicker" style="color:#facc15">${ev.code}</div>
-        <h3 class="f1-q-h3">${ev.title}</h3>
-        <p style="color:#cbd5e1;font-size:14px;line-height:1.55;margin:0 0 18px">${ev.desc}</p>
+        <h3 class="f1-q-h3">${formatQualiTemplate(ev.title)}</h3>
+        <p style="color:#cbd5e1;font-size:14px;line-height:1.55;margin:0 0 18px">${formatQualiTemplate(ev.desc)}</p>
         <div class="f1-q-event-choices">
           ${ev.choices.map((c, idx) => `
             <button type="button" onclick="chooseQualiEventOption(${idx})" class="f1-q-choice-btn">
-              <b>${c.label}</b>
-              <span>${c.sub}</span>
+              <b>${formatQualiTemplate(c.label)}</b>
+              <span>${formatQualiTemplate(c.sub)}</span>
             </button>
           `).join('')}
         </div>
+      </div>
+    `;
+  } else if (q.phase === 'outcome' && q.eventOutcome) {
+    const oc = q.eventOutcome;
+    const clr = oc.status === 'great' ? '#34d399' : oc.status === 'bad' ? '#f87171' : '#38bdf8';
+    const badge = oc.status === 'great' ? 'RIZIKO VYŠLO // ÚSPĚCH' : oc.status === 'bad' ? 'NEÚSPĚCH // ZTRÁTA ČASU' : 'VÝSLEDEK ROZHODNUTÍ';
+    bodyHtml = `
+      <div class="f1-quali-panel f1-q-center" style="border-top:4px solid ${clr}">
+        <div class="f1-q-kicker" style="color:${clr}">${badge}</div>
+        <h3 class="f1-q-h3" style="color:${clr};margin-bottom:8px">${oc.headline}</h3>
+        <p style="color:#e2e8f0;font-size:14.5px;line-height:1.55;margin:0 0 22px">${oc.detail}</p>
+        <button type="button" onclick="finalizeQualifyingResults()" class="f1-q-primary-btn">
+          ZOBRAZIT OFICIÁLNÍ VÝSLEDKY KVALIFIKACE →
+        </button>
       </div>
     `;
   } else if (q.phase === 'results') {
@@ -432,7 +449,7 @@ function renderQualifyingOverlay() {
             <h3 class="f1-q-h3" style="margin:2px 0 0">Výsledky kvalifikace — ${gp.name}</h3>
             <div class="num" style="font-size:12px;color:#94a3b8;margin-top:4px">
               Tvůj tým: <b style="color:#facc15">P${p1}</b> &amp; <b style="color:#facc15">P${p2}</b>
-              ${q.minigameLabel ? ` · ${q.minigameLabel}` : ''}${q.eventLabel ? ` · ${q.eventLabel}` : ''}
+              ${q.minigameLabel ? ` · ${q.minigameLabel}` : ''}${q.eventOutcome ? ` · ${q.eventOutcome.headline}` : ''}
             </div>
           </div>
           <button type="button" onclick="proceedFromQualiToCutscene()" class="f1-q-primary-btn">
@@ -472,7 +489,7 @@ function renderQualifyingOverlay() {
         <div style="display:flex;align-items:center;gap:12px">
           <span class="ic-f1-mark">F1</span>
           ${renderFlagSVG(gp.nat, 22, 14)}
-          <span style="font-family:'Titillium Web',sans-serif;font-weight:900;font-size:18px;letter-spacing:0.04em;text-transform:uppercase">${gp.name} — KVALIFIKACE</span>
+          <span style="font-weight:800;font-size:16px;letter-spacing:0.03em;text-transform:uppercase">${gp.name} — KVALIFIKACE</span>
         </div>
         <button type="button" onclick="closeQualifyingSession()" class="gt-btn gt-btn-dark-ghost" style="height:34px;padding:0 14px;font-size:12px">
           ← Zpět do kalendáře

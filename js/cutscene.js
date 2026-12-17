@@ -165,8 +165,8 @@ function startTrackIntroCutscene(reuseGrid = false) {
   triggerF1WipeFlash();
   renderCutsceneAct1(gp);
 
-  // ACT II (3.3s): FIA Circuit Telemetry & All-Time Winners
-  scheduleCutscene(session, 3300, () => {
+  // ACT II (4.4s): FIA Circuit Telemetry & All-Time Winners
+  scheduleCutscene(session, 4400, () => {
     cutsceneAct = 2;
     setActiveCutsceneDot(2);
     const img = document.getElementById('icBgImg');
@@ -176,8 +176,8 @@ function startTrackIntroCutscene(reuseGrid = false) {
     renderCutsceneAct2(gp);
   });
 
-  // ACT III (7.0s): F1 Historical Archive
-  scheduleCutscene(session, 7000, () => {
+  // ACT III (9.2s): F1 Historical Archive
+  scheduleCutscene(session, 9200, () => {
     cutsceneAct = 3;
     setActiveCutsceneDot(3);
     const img = document.getElementById('icBgImg');
@@ -187,8 +187,8 @@ function startTrackIntroCutscene(reuseGrid = false) {
     renderCutsceneAct3(gp);
   });
 
-  // ACT IV (10.7s): Official Starting Grid (from Qualifying!)
-  scheduleCutscene(session, 10700, () => {
+  // ACT IV (14.0s): Official Starting Grid (from Qualifying!)
+  scheduleCutscene(session, 14000, () => {
     cutsceneAct = 4;
     setActiveCutsceneDot(4);
     const img = document.getElementById('icBgImg');
@@ -198,8 +198,8 @@ function startTrackIntroCutscene(reuseGrid = false) {
     renderCutsceneAct4(gp);
   });
 
-  // Auto-transition at 14.5s into Strategy & Starting Tyres Briefing (KEEPING MUSIC PLAYING!)
-  scheduleCutscene(session, 14500, () => {
+  // Auto-transition at 18.5s into Strategy & Starting Tyres Briefing (KEEPING MUSIC PLAYING!)
+  scheduleCutscene(session, 18500, () => {
     finishTrackIntroCutscene();
   });
 }

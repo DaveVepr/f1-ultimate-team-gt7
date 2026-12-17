@@ -3786,7 +3786,7 @@ button.gt-hud-stat:hover {
   width: 0%;
   height: 100%;
   background: #e10600;
-  transition: width 14.2s linear;
+  transition: width 18.2s linear;
 }
 
 .ic-stage {
@@ -4575,6 +4575,159 @@ button.gt-hud-stat:hover {
   }
   .ic-act-dots { display: none; }
 }
+
+/* ==================== UNIFIED CLEAN GAME FONT & F1 MANAGER × GT7 RACE HUD ==================== */
+.intro-cutscene-overlay,
+.intro-cutscene-overlay .ic-act1-title,
+.intro-cutscene-overlay .ic-act-heading,
+.intro-cutscene-overlay .ic-moment-title,
+.intro-cutscene-overlay .ic-broadcast-pill,
+.intro-cutscene-overlay .ic-dot,
+.intro-cutscene-overlay .ic-skip-btn,
+.intro-cutscene-overlay .ic-kicker,
+.intro-cutscene-overlay .ic-act1-loc,
+.intro-cutscene-overlay .ic-act1-specs b,
+.intro-cutscene-overlay .ic-year-badge,
+.intro-cutscene-overlay .ic-rank-num,
+.intro-cutscene-overlay .ic-grid-pos,
+.f1-quali-overlay .f1-q-h3,
+.f1-quali-overlay .f1-q-kicker,
+.f1-quali-overlay .f1-q-primary-btn,
+.f1-event-overlay .f1-evt-title,
+.f1-event-overlay .f1-evt-banner,
+.f1-lights-btn {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: -0.02em;
+}
+
+.intro-cutscene-overlay .ic-kicker,
+.intro-cutscene-overlay .ic-broadcast-pill,
+.intro-cutscene-overlay .ic-dot,
+.intro-cutscene-overlay .ic-skip-btn,
+.f1-quali-overlay .f1-q-kicker,
+.f1-event-overlay .f1-evt-banner {
+  letter-spacing: 0.1em;
+}
+
+/* Pure F1 Manager × Gran Turismo Dark Carbon Race Telemetry */
+#view-race .gt-race-bar {
+  border-radius: 3px;
+  background: rgba(11, 13, 19, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #e10600;
+}
+
+#view-race .gt-race-panel {
+  border-radius: 3px;
+  background: rgba(11, 13, 19, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+#view-race .gt-pitwall-card {
+  border-radius: 3px;
+  background: rgba(13, 16, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.f1-gap-toggle {
+  padding: 2px 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.f1-gap-toggle:hover {
+  background: #e10600;
+  border-color: #e10600;
+}
+
+.f1-tt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 2px solid transparent;
+}
+
+.f1-tt-row.is-player {
+  background: rgba(225, 6, 0, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-left: 3px solid #facc15;
+}
+
+.f1-tt-row.is-dnf {
+  opacity: 0.42;
+}
+
+.f1-tt-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+}
+
+.f1-tt-badge.pit { background: #e10600; color: #fff; }
+.f1-tt-badge.dnf { background: #7f1d1d; color: #fecaca; }
+.f1-tt-badge.drs { background: #10b981; color: #051610; }
+
+/* Live Race Director Telemetry Log */
+.f1-race-log {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f1-log-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid #64748b;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.f1-log-item.status-great { border-left-color: #34d399; }
+.f1-log-item.status-bad { border-left-color: #f87171; }
+.f1-log-item.status-ok { border-left-color: #38bdf8; }
+
+.f1-log-lap {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  min-width: 24px;
+}
+
+.f1-log-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.f1-log-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 
 
 
