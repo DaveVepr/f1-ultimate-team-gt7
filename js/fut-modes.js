@@ -92,7 +92,9 @@ function rollDriverFromPool(pool, rates, minRarity = null) {
     bucket = validPool.filter(d => order.indexOf(d.rarity) >= minIdx);
   }
   if (!bucket.length) bucket = validPool;
-  return bucket[Math.floor(Math.random() * bucket.length)] || DRIVERS[0];
+  return typeof pickWeightedDriver === 'function'
+    ? pickWeightedDriver(bucket)
+    : (bucket[Math.floor(Math.random() * bucket.length)] || DRIVERS[0]);
 }
 
 /* Open any custom pack (Event Pack, SBC Reward Pack, GT Café Gift Pack) through Walkout Theater */

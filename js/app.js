@@ -264,7 +264,7 @@ function renderLiveEventStage() {
   }
 
   const poolDrivers = DRIVERS.filter(event.poolFilter).sort((a, b) => b.ovr - a.ovr);
-  const topPreview = poolDrivers.slice(0, 8);
+  const topPreview = poolDrivers.slice(0, 10);
   const ratesHtml = Object.entries(pack.rates)
     .filter(([, v]) => v > 0)
     .map(([k, v]) => `<div class="gt-odds-row"><span>${RARITY_META[k].czLabel}</span><b>${v} %</b></div>`)
@@ -295,7 +295,7 @@ function renderLiveEventStage() {
               <b class="num" style="color:${tintMap[event.id] || '#f5d77f'}">${d.ovr}</b>
             </div>
           `).join('')}
-          ${poolDrivers.length > 8 ? `<div class="evt-pool-chip" style="padding:4px 12px;opacity:0.82">+${poolDrivers.length - 8} dalších</div>` : ''}
+          ${poolDrivers.length > 10 ? `<button type="button" onclick="openEventPoolModal('${event.id}')" class="evt-pool-chip" style="padding:5px 13px;cursor:pointer;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.12);color:#fff;font-weight:600">+${poolDrivers.length - 10} dalších · Zobrazit všechny</button>` : ''}
         </div>
       </div>
 
@@ -322,6 +322,41 @@ function renderLiveEventStage() {
       </div>
     </div>
   `;
+}
+
+function openEventPoolModal(eventId) {
+  const ev = LIVE_EVENTS.find(e => e.id === eventId);
+  if (!ev) return;
+  const poolDrivers = DRIVERS.filter(ev.poolFilter).sort((a, b) => b.ovr - a.ovr);
+  SoundFX.click();
+  openModal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line-light)">
+      <div>
+        <div class="gt-eyebrow">${ev.code} · POOL EVENTU (${poolDrivers.length} JEZDCŮ)</div>
+        <h3 style="font-size:21px;font-weight:700;margin:2px 0 0;color:var(--ink-primary)">${ev.name}</h3>
+      </div>
+      <button onclick="closeModal()" class="gt-btn gt-btn-light-outline" style="height:32px;padding:0 10px">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-secondary);margin:0 0 14px;line-height:1.45">${ev.poolDesc}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:420px;overflow-y:auto;padding-right:4px">
+      ${poolDrivers.map(d => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:4px;background:var(--surface-subtle);border:1px solid var(--line-light)">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <img src="${getDriverLocalPhoto(d.id)}" alt="${d.name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:top center;flex-shrink:0;background:#0f172a" onerror="this.style.display='none'" />
+            <div style="min-width:0">
+              <div style="font-size:12.5px;font-weight:600;color:var(--ink-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-muted)">
+                ${renderFlagSVG(d.nat, 14, 9)}
+                <span>${d.team}</span>
+                <span>· ${RARITY_META[d.rarity].label}</span>
+              </div>
+            </div>
+          </div>
+          <span class="num" style="font-size:15px;font-weight:800;color:${RARITY_META[d.rarity].color};flex-shrink:0">${d.ovr}</span>
+        </div>
+      `).join('')}
+    </div>
+  `);
 }
 
 function renderPackStore() {

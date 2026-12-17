@@ -11,6 +11,22 @@ let walkoutParticles = [];
 let activePackResults = [];
 let activePackMeta = null;
 
+function pickWeightedDriver(bucket) {
+  if (!bucket || !bucket.length) return DRIVERS[0];
+  if (bucket.length === 1) return bucket[0];
+  const maxOvr = Math.max(...bucket.map(d => d.ovr));
+  const rar = bucket[0].rarity;
+  const exp = (rar === 'ICON' || rar === 'HERO') ? 1.15 : 1.75;
+  const weights = bucket.map(d => Math.pow(1 + Math.max(0, maxOvr - d.ovr), exp));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < bucket.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return bucket[i];
+  }
+  return bucket[bucket.length - 1];
+}
+
 function rollDriverFromRates(rates, minRarity = null) {
   const r = Math.random() * 100;
   let acc = 0;
@@ -24,7 +40,7 @@ function rollDriverFromRates(rates, minRarity = null) {
     if (order.indexOf(chosen) < order.indexOf(minRarity)) chosen = minRarity;
   }
   const pool = DRIVERS.filter(d => d.rarity === chosen);
-  return pool[Math.floor(Math.random() * pool.length)] || DRIVERS[0];
+  return pickWeightedDriver(pool);
 }
 
 function openPack(packId) {
@@ -43,10 +59,10 @@ function openPack(packId) {
       accent: '#cbd5e1',
       glow: 'rgba(148, 163, 184, 0.48)'
     };
-    // Balanced starter bonus pack: guarantees at least 1 Silver + shot at Gold Rare
-    pulled.push(rollDriverFromRates({ BRONZE: 0, SILVER: 52, GOLD_RARE: 40, HERO: 7, ICON: 1 }, 'SILVER'));
-    pulled.push(rollDriverFromRates({ BRONZE: 42, SILVER: 48, GOLD_RARE: 10, HERO: 0, ICON: 0 }));
-    pulled.push(rollDriverFromRates({ BRONZE: 64, SILVER: 32, GOLD_RARE: 4, HERO: 0, ICON: 0 }));
+    // Balanced starter bonus pack: guarantees 1 Silver + 2 mostly Bronze scouting cards
+    pulled.push(rollDriverFromRates({ BRONZE: 0, SILVER: 94, GOLD_RARE: 6, HERO: 0, ICON: 0 }, 'SILVER'));
+    pulled.push(rollDriverFromRates({ BRONZE: 78, SILVER: 22, GOLD_RARE: 0, HERO: 0, ICON: 0 }));
+    pulled.push(rollDriverFromRates({ BRONZE: 92, SILVER: 8, GOLD_RARE: 0, HERO: 0, ICON: 0 }));
   } else {
     const pack = PACKS.find(p => p.id === packId);
     if (!pack || state.credits < pack.price) return;
