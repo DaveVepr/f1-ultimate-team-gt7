@@ -1155,8 +1155,8 @@ function renderSeasonHub() {
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <button onclick="${isPreviewingOther ? `selectSeasonPreview(${activeIdx}); startTrackIntroCutscene();` : 'startTrackIntroCutscene()'}" class="gt-cta-race">
-            ${isPreviewingOther ? `Spustit aktuální Kolo ${activeIdx + 1} →` : 'Vstoupit na víkend Grand Prix →'}
+          <button onclick="${isPreviewingOther ? `selectSeasonPreview(${activeIdx}); openQualifyingSession();` : 'openQualifyingSession()'}" class="gt-cta-race">
+            ${isPreviewingOther ? `Kvalifikace — Kolo ${activeIdx + 1} →` : 'Vstoupit do kvalifikace Grand Prix →'}
           </button>
           <button onclick="navigate('tuning')" class="gt-btn gt-btn-light-outline" style="height:40px">
             Upravit setup v Tuning Shopu

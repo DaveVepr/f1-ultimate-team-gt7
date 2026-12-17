@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=20261217d" />
-  <link rel="stylesheet" href="./css/walkout.css?v=20261217d" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261217e" />
+  <link rel="stylesheet" href="./css/walkout.css?v=20261217e" />
 </head>
 <body>
 
@@ -231,7 +231,10 @@
     </div>
   </section>
 
-  <!-- ==================== 4-ACT EPIC PRE-RACE TRACK INTRO CUTSCENE ==================== -->
+  <!-- ==================== INTERACTIVE QUALIFYING SESSION ==================== -->
+  <div id="qualifyingOverlay" class="f1-quali-overlay hidden"></div>
+
+  <!-- ==================== 4-ACT F1 BROADCAST PRE-RACE TRACK INTRO CUTSCENE ==================== -->
   <div id="trackIntroCutsceneOverlay" class="intro-cutscene-overlay hidden"></div>
 
   <!-- ==================== PRE-RACE STRATEGY & STARTING TYRES BRIEFING ==================== -->
@@ -243,7 +246,7 @@
       <img id="raceBgImg" src="./assets/tracks/bahrain.jpg" alt="" />
       <div class="race-bg-scrim"></div>
     </div>
-    <div class="gt-container screen-enter" style="display:flex;flex-direction:column;gap:14px">
+    <div class="gt-container screen-enter" style="display:flex;flex-direction:column;gap:12px">
       <div class="gt-race-bar">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <div class="gt-race-gp-badge">
@@ -269,22 +272,30 @@
         </div>
       </div>
 
+      <!-- LIVE WEATHER RADAR & LAP FORECAST BAR -->
+      <div id="raceWeatherForecastBar" class="f1-forecast-bar"></div>
+
       <div class="gt-grid-12" style="gap:14px">
         <div class="col-8 gt-race-panel" style="padding:14px;position:relative;overflow:hidden;display:flex;flex-direction:column">
-          <div id="startLightsOverlay" class="hidden" style="position:absolute;inset:0;z-index:20;background:rgba(8,10,14,0.88);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center">
-            <div style="display:flex;gap:16px;background:#0e1118;padding:18px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);box-shadow:0 24px 60px rgba(0,0,0,0.9)">
-              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
-              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
-              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
-              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
-              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+          <div id="startLightsOverlay" class="hidden" style="position:absolute;inset:0;z-index:20;background:rgba(8,10,14,0.92);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;color:#e10600;text-transform:uppercase;margin-bottom:10px">FIA START SEQUENCE // REAKČNÍ MINIHRA</div>
+            <div style="display:flex;gap:16px;background:#0e1118;padding:18px 26px;border-radius:4px;border:1px solid rgba(255,255,255,0.16);border-top:3px solid #e10600;box-shadow:0 24px 60px rgba(0,0,0,0.9)">
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.08s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.08s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.08s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.08s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.08s"></div>
             </div>
-            <div id="startLightsText" style="font-size:15px;font-weight:700;letter-spacing:0.2em;color:#fff;margin-top:16px;text-transform:uppercase">
-              Připravit ke startu
+            <div id="startLightsText" style="font-size:15px;font-weight:800;letter-spacing:0.16em;color:#fff;margin-top:16px;text-transform:uppercase">
+              Čekej, až světla zhasnou...
             </div>
+            <button id="startLightsActionBtn" type="button" onclick="triggerLightsOutReaction()" class="f1-lights-btn" style="margin-top:14px">
+              DRŽ POZORNOST — KLIKNI / MEZERNÍK PO ZHASNUTÍ!
+            </button>
+            <div id="startLightsResult" style="margin-top:10px;font-size:13px;font-weight:700;min-height:20px;color:#f5d77f"></div>
           </div>
 
-          <div style="width:100%;height:395px;border-radius:6px;overflow:hidden;background:rgba(7,9,14,0.82);border:1px solid rgba(255,255,255,0.08)">
+          <div style="width:100%;height:395px;border-radius:4px;overflow:hidden;background:rgba(7,9,14,0.82);border:1px solid rgba(255,255,255,0.08)">
             <canvas id="raceCanvas" style="width:100%;height:100%;display:block"></canvas>
           </div>
 
@@ -675,6 +686,10 @@
     <div id="walkoutStage" class="walkout-stage"></div>
   </div>
 
+  <!-- ==================== RACE BROADCAST EVENT & MINIGAME OVERLAYS ==================== -->
+  <div id="raceEventOverlay" class="f1-event-overlay hidden"></div>
+  <div id="raceMinigameOverlay" class="f1-event-overlay hidden"></div>
+
   <!-- ==================== GLOBAL MODAL & TOAST ==================== -->
   <div id="modalBackdrop" class="gt-modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
     <div id="modalContent" class="gt-modal-box screen-enter"></div>
@@ -692,17 +707,18 @@
   </div>
 
   <!-- Ordered Scripts -->
-  <script src="./js/data.js?v=20261217d"></script>
-  <script src="./js/portraits.js?v=20261217d"></script>
-  <script src="./js/pack-art.js?v=20261217d"></script>
-  <script src="./js/event-art.js?v=20261217d"></script>
-  <script src="./js/track-art.js?v=20261217d"></script>
-  <script src="./js/audio.js?v=20261217d"></script>
-  <script src="./js/cards.js?v=20261217d"></script>
-  <script src="./js/walkout.js?v=20261217d"></script>
-  <script src="./js/fut-modes.js?v=20261217d"></script>
-  <script src="./js/cutscene.js?v=20261217d"></script>
-  <script src="./js/race.js?v=20261217d"></script>
-  <script src="./js/app.js?v=20261217d"></script>
+  <script src="./js/data.js?v=20261217e"></script>
+  <script src="./js/portraits.js?v=20261217e"></script>
+  <script src="./js/pack-art.js?v=20261217e"></script>
+  <script src="./js/event-art.js?v=20261217e"></script>
+  <script src="./js/track-art.js?v=20261217e"></script>
+  <script src="./js/audio.js?v=20261217e"></script>
+  <script src="./js/cards.js?v=20261217e"></script>
+  <script src="./js/walkout.js?v=20261217e"></script>
+  <script src="./js/fut-modes.js?v=20261217e"></script>
+  <script src="./js/qualifying.js?v=20261217e"></script>
+  <script src="./js/cutscene.js?v=20261217e"></script>
+  <script src="./js/race.js?v=20261217e"></script>
+  <script src="./js/app.js?v=20261217e"></script>
 </body>
 </html>

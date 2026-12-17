@@ -1,16 +1,15 @@
 /* ==========================================================================
    F1 ULTIMATE TEAM — PADDOCK EDITION
-   5A. 4-Act Cinematic Broadcast Pre-Race Cutscene Engine
-       Canvas 2D Speedlines / Particles / Laser Track Flyover + CSS 3D Camera
-       (Act I: Circuit Crest & Establishing Shot · Act II: Flying Lap & Records
-        Act III: Legendary Moments in History · Act IV: Live 20-Car Grid Reveal)
+   5A. 4-Act Official F1 World Feed Broadcast Pre-Race Cutscene
+       Sharp Broadcast Lower-Thirds, Red Speed-Bar Wipes, 3D Track Telemetry,
+       F1 Archive & Official Qualifying Starting Grid Reveal
    ========================================================================== */
 
 let cutsceneSessionId = 0;
 let cutsceneTimers = [];
 let cutsceneAnimFrame = null;
 let cutsceneAct = 1;
-let cutsceneParticles = [];
+let cutsceneStreaks = [];
 let cutsceneFlyT = 0;
 
 function scheduleCutscene(session, ms, fn) {
@@ -33,25 +32,19 @@ function spawnCutsceneCanvasFX(gp) {
   const canvas = document.getElementById('cutsceneCanvas');
   if (!canvas) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
   const ctx = canvas.getContext('2d');
 
-  const accent = gp.color || '#e10600';
-  const isRainyTrack = gp.id === 'spa' || gp.id === 'interlagos' || gp.id === 'silverstone';
-  const isNightTrack = gp.id === 'bahrain' || gp.id === 'singapore' || gp.id === 'abudhabi';
-
-  cutsceneParticles = Array.from({ length: 110 }, () => ({
+  // Subtle horizontal F1 TV telemetry scanlines & crisp red/white speed streaks
+  cutsceneStreaks = Array.from({ length: 42 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    vx: (isRainyTrack ? -2.2 : 1.5 + Math.random() * 5.2) * dpr,
-    vy: (isRainyTrack ? 5.5 + Math.random() * 6 : (Math.random() - 0.5) * 1.4) * dpr,
-    len: (16 + Math.random() * 55) * dpr,
-    r: (1.0 + Math.random() * 2.2) * dpr,
-    alpha: 0.14 + Math.random() * 0.55,
-    gold: Math.random() < 0.35
+    vx: (4.5 + Math.random() * 11) * dpr,
+    len: (45 + Math.random() * 140) * dpr,
+    h: (1 + Math.random() * 1.4) * dpr,
+    alpha: 0.08 + Math.random() * 0.24,
+    red: Math.random() < 0.42
   }));
 
   let lastTs = performance.now();
@@ -60,52 +53,21 @@ function spawnCutsceneCanvasFX(gp) {
     lastTs = now;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Volumetric horizon sweep glow
-    const pulse = 0.5 + 0.5 * Math.sin(now * 0.0022);
-    const grad = ctx.createRadialGradient(
-      canvas.width * (0.28 + 0.44 * pulse),
-      canvas.height * 0.35,
-      10,
-      canvas.width * 0.5,
-      canvas.height * 0.5,
-      canvas.width * 0.72
-    );
-    grad.addColorStop(0, isNightTrack ? 'rgba(56, 189, 248, 0.14)' : `${accent}26`);
-    grad.addColorStop(0.55, 'rgba(245, 215, 127, 0.05)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Horizontal Broadcast Speedlines & Embers / Rain
-    cutsceneParticles.forEach(p => {
-      p.x += p.vx * (cutsceneAct === 4 ? 1.45 : 1.0);
-      p.y += p.vy;
-      if (p.x > canvas.width + 80) p.x = -80;
-      if (p.x < -80) p.x = canvas.width + 80;
-      if (p.y > canvas.height + 60) p.y = -40;
-      if (p.y < -60) p.y = canvas.height + 40;
-
-      ctx.save();
-      ctx.globalAlpha = p.alpha;
-      if (isRainyTrack && cutsceneAct <= 2) {
-        ctx.strokeStyle = 'rgba(147, 197, 253, 0.55)';
-        ctx.lineWidth = 1.4 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - 10 * dpr, p.y + 28 * dpr);
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = p.gold ? '#f5d77f' : accent;
-        ctx.lineWidth = p.r;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.len, p.y);
-        ctx.stroke();
+    // Subtle broadcast telemetry speed-lines (clean, sharp, never cartoonish)
+    cutsceneStreaks.forEach(s => {
+      s.x += s.vx * (cutsceneAct === 4 ? 1.35 : 1.0);
+      if (s.x - s.len > canvas.width) {
+        s.x = -s.len * 0.4;
+        s.y = Math.random() * canvas.height;
       }
+      ctx.save();
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = s.red ? '#e10600' : '#ffffff';
+      ctx.fillRect(s.x - s.len, s.y, s.len, s.h);
       ctx.restore();
     });
 
-    // Animate Flying Lap telemetry laser dot if Act II laser canvas is active
+    // Animate Flying Lap telemetry marker on Act II SVG circuit
     const flyDot = document.getElementById('cutsceneFlyDot');
     if (flyDot && gp.pts) {
       cutsceneFlyT = (cutsceneFlyT + dt * 0.24) % 1;
@@ -119,6 +81,14 @@ function spawnCutsceneCanvasFX(gp) {
     cutsceneAnimFrame = requestAnimationFrame(frame);
   }
   cutsceneAnimFrame = requestAnimationFrame(frame);
+}
+
+function triggerF1WipeFlash() {
+  const wipe = document.getElementById('icRedWipe');
+  if (!wipe) return;
+  wipe.classList.remove('play');
+  void wipe.offsetWidth;
+  wipe.classList.add('play');
 }
 
 function startTrackIntroCutscene(reuseGrid = false) {
@@ -135,8 +105,8 @@ function startTrackIntroCutscene(reuseGrid = false) {
   cutsceneAct = 1;
   cutsceneFlyT = 0;
 
-  // Start Cutscene-ONLY Soundtrack!
-  if (typeof MusicPlayer !== 'undefined' && MusicPlayer.startCutsceneTheme) {
+  // Start Cutscene-ONLY Soundtrack (and keep it seamlessly playing into Pre-Race Strategy!)
+  if (typeof MusicPlayer !== 'undefined' && MusicPlayer.startCutsceneTheme && !MusicPlayer.cutsceneActive) {
     MusicPlayer.startCutsceneTheme();
   }
   SoundFX.whoosh();
@@ -147,83 +117,88 @@ function startTrackIntroCutscene(reuseGrid = false) {
     return;
   }
 
+  const roundNum = String(Math.min(10, state.seasonData.round + 1)).padStart(2, '0');
   ov.classList.remove('hidden');
   ov.innerHTML = `
     <div class="ic-bg-wrap">
       <img id="icBgImg" src="${getTrackBgPhoto(gp.id)}" alt="${gp.track}" class="ic-bg-img ic-cam-act1" />
       <div class="ic-scrim"></div>
-      <div class="ic-laser-sweep"></div>
       <canvas id="cutsceneCanvas" class="ic-canvas"></canvas>
+      <div id="icRedWipe" class="ic-red-wipe"></div>
       <div class="ic-shutter top"></div>
       <div class="ic-shutter bottom"></div>
     </div>
 
-    <!-- Top Broadcast Chrome -->
+    <!-- Official F1 World Feed Top Bar -->
     <div class="ic-hud-top">
       <div class="ic-broadcast-pill">
+        <span class="ic-f1-mark">F1</span>
         <span class="ic-live-dot"></span>
-        <span>FIA WORLD FEED · KOLO ${Math.min(10, state.seasonData.round + 1)} / 10 · ${gp.code}</span>
+        <span>WORLD FEED // R${roundNum} ${gp.code}</span>
       </div>
       <div class="ic-act-dots">
         <span id="icDot1" class="ic-dot active">01 OKRUH</span>
         <span id="icDot2" class="ic-dot">02 REKORDY</span>
-        <span id="icDot3" class="ic-dot">03 MOMENTY</span>
+        <span id="icDot3" class="ic-dot">03 ARCHIV</span>
         <span id="icDot4" class="ic-dot">04 START ROŠT</span>
       </div>
-      <button onclick="finishTrackIntroCutscene()" class="gt-btn gt-btn-dark-ghost ic-skip-btn">
-        Přeskočit na strategii →
+      <button onclick="finishTrackIntroCutscene()" class="ic-skip-btn">
+        NA STRATEGII →
       </button>
     </div>
 
-    <!-- Main Dynamic Act Stage -->
+    <!-- Main Broadcast Stage -->
     <div id="icStage" class="ic-stage"></div>
 
     <!-- Progress Ticker -->
-    <div class="ic-progress-bar"><div id="icProgressFill" class="ic-progress-fill" style="background:${gp.color}"></div></div>
+    <div class="ic-progress-bar"><div id="icProgressFill" class="ic-progress-fill"></div></div>
   `;
 
   spawnCutsceneCanvasFX(gp);
 
-  // Smooth progress sweep across ~13.8s total
   requestAnimationFrame(() => {
     const fill = document.getElementById('icProgressFill');
     if (fill) fill.style.width = '100%';
   });
 
-  // Render Act I immediately
+  // ACT I (0s): F1 Broadcast Title Lower-Third & Telemetry Spec Strip
+  triggerF1WipeFlash();
   renderCutsceneAct1(gp);
 
-  // ACT II (3.3s): 3D Track Flyover + Most Wins Champions
+  // ACT II (3.3s): FIA Circuit Telemetry & All-Time Winners
   scheduleCutscene(session, 3300, () => {
     cutsceneAct = 2;
     setActiveCutsceneDot(2);
     const img = document.getElementById('icBgImg');
     if (img) img.className = 'ic-bg-img ic-cam-act2';
+    triggerF1WipeFlash();
     SoundFX.tensionPulse();
     renderCutsceneAct2(gp);
   });
 
-  // ACT III (7.0s): Iconic Legendary Moments
+  // ACT III (7.0s): F1 Historical Archive
   scheduleCutscene(session, 7000, () => {
     cutsceneAct = 3;
     setActiveCutsceneDot(3);
     const img = document.getElementById('icBgImg');
     if (img) img.className = 'ic-bg-img ic-cam-act3';
+    triggerF1WipeFlash();
     SoundFX.chime();
     renderCutsceneAct3(gp);
   });
 
-  // ACT IV (10.7s): Exact 20-Car Live Qualifying Starting Grid Reveal
+  // ACT IV (10.7s): Official Starting Grid (from Qualifying!)
   scheduleCutscene(session, 10700, () => {
     cutsceneAct = 4;
     setActiveCutsceneDot(4);
     const img = document.getElementById('icBgImg');
     if (img) img.className = 'ic-bg-img ic-cam-act4';
+    triggerF1WipeFlash();
     SoundFX.beepLow();
     renderCutsceneAct4(gp);
   });
 
-  // Auto-transition at 14.5s into Strategy & Starting Tyres Briefing
+  // Auto-transition at 14.5s into Strategy & Starting Tyres Briefing (KEEPING MUSIC PLAYING!)
   scheduleCutscene(session, 14500, () => {
     finishTrackIntroCutscene();
   });
@@ -244,30 +219,34 @@ function finishTrackIntroCutscene() {
   clearCutsceneAsync();
   const ov = document.getElementById('trackIntroCutsceneOverlay');
   if (ov) ov.classList.add('hidden');
-  if (typeof MusicPlayer !== 'undefined' && MusicPlayer.stopCutsceneTheme) {
-    MusicPlayer.stopCutsceneTheme(false);
-  }
+  // Intentionally KEEP MusicPlayer cutscene theme playing seamlessly into Pre-Race Strategy!
   openPreRaceCutscene();
 }
 
 function renderCutsceneAct1(gp) {
   const stage = document.getElementById('icStage');
   if (!stage) return;
+  const roundNum = String(Math.min(10, state.seasonData.round + 1)).padStart(2, '0');
   stage.innerHTML = `
     <div class="ic-act1-wrap">
-      <div class="ic-act1-crest">${renderCircuitLogoSVG(gp, 138)}</div>
-      <div class="ic-act1-loc">
-        ${renderFlagSVG(gp.nat, 28, 18)}
-        <span>${gp.location} · EST. ${gp.estYear}</span>
+      <div class="ic-act1-hero-row">
+        <div class="ic-act1-crest">${renderCircuitLogoSVG(gp, 118)}</div>
+        <div class="ic-act1-titles">
+          <div class="ic-act1-loc">
+            ${renderFlagSVG(gp.nat, 26, 17)}
+            <span>ROUND ${roundNum} // ${gp.location.toUpperCase()} · EST. ${gp.estYear}</span>
+          </div>
+          <h1 class="ic-act1-title">${gp.name}</h1>
+          <div class="ic-act1-track">${gp.track}</div>
+        </div>
       </div>
-      <h1 class="ic-act1-title">${gp.name}</h1>
-      <div class="ic-act1-track">${gp.track}</div>
+
       <div class="ic-act1-specs num">
-        <div><span>DÉLKA</span><b>${gp.lengthKm}</b></div>
+        <div><span>DÉLKA OKRUHU</span><b>${gp.lengthKm}</b></div>
         <div><span>ZATÁČKY</span><b>${gp.corners}</b></div>
-        <div><span>DRS ZÓNY</span><b>${gp.drsZones}×</b></div>
-        <div><span>MAX RYCHLOST</span><b>${gp.topSpeed}</b></div>
-        <div><span>ŠANCE DEŠTĚ</span><b style="color:#7dd3fc">${Math.round(gp.rainChance * 100)} %</b></div>
+        <div><span>DRS ZÓNY</span><b>${gp.drsZones}</b></div>
+        <div><span>MAX. RYCHLOST</span><b>${gp.topSpeed}</b></div>
+        <div><span>DÉŠŤ</span><b style="color:#7dd3fc">${Math.round(gp.rainChance * 100)} %</b></div>
       </div>
     </div>
   `;
@@ -285,14 +264,14 @@ function renderCutsceneAct2(gp) {
   stage.innerHTML = `
     <div class="ic-act2-grid">
       <div class="ic-act2-map-card">
-        <div class="ic-kicker">TELEMETRY FLYOVER · ZÁVODNÍ STOPA ${gp.code}</div>
+        <div class="ic-kicker">FIA TELEMETRY // ${gp.code} CIRCUIT MAP</div>
         <div class="ic-3d-track-stage">
           <svg viewBox="0 0 400 220" style="width:100%;max-width:440px;height:auto">
-            <path d="${trackPath}" fill="none" stroke="rgba(0,0,0,0.65)" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="${trackPath}" fill="none" stroke="${gp.color}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" class="cutscene-svg-draw"/>
-            <circle cx="${sfSvgX}" cy="${sfSvgY}" r="6" fill="#ffffff" stroke="${gp.color}" stroke-width="2.5"/>
-            <circle id="cutsceneFlyDot" cx="${sfSvgX}" cy="${sfSvgY}" r="8" fill="#ffffff" stroke="${gp.color}" stroke-width="3" style="filter:drop-shadow(0 0 12px #ffffff)"/>
+            <path d="${trackPath}" fill="none" stroke="rgba(0,0,0,0.7)" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="#e10600" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" class="cutscene-svg-draw"/>
+            <circle cx="${sfSvgX}" cy="${sfSvgY}" r="5.5" fill="#ffffff" stroke="#e10600" stroke-width="2.5"/>
+            <circle id="cutsceneFlyDot" cx="${sfSvgX}" cy="${sfSvgY}" r="7.5" fill="#ffffff" stroke="#e10600" stroke-width="3"/>
           </svg>
         </div>
         <div class="ic-record-chip num">
@@ -302,24 +281,24 @@ function renderCutsceneAct2(gp) {
       </div>
 
       <div class="ic-act2-hall">
-        <div class="ic-kicker">KRÁLOVÉ OKRUHU · NEJVÍCE VÍTĚZSTVÍ</div>
-        <h2 class="ic-act-heading">Rekordmani ${gp.name.replace('GP ', 'Velké ceny ')}</h2>
+        <div class="ic-kicker">ALL-TIME WINNERS // ${gp.name.toUpperCase()}</div>
+        <h2 class="ic-act-heading">Nejúspěšnější piloti</h2>
         <div class="ic-winners-list">
           ${winners.map((w, idx) => {
             const drv = DRIVER_MAP[w.id];
             return `
               <div class="ic-winner-row" style="--stagger:${idx}">
-                <span class="ic-rank-num num">0${idx + 1}</span>
+                <span class="ic-rank-num num">${idx + 1}</span>
                 ${drv ? `<img src="${getDriverLocalPhoto(drv.id)}" alt="${drv.name}" class="ic-winner-img" onerror="handleDriverPhotoError(this,'${drv.id}')"/>` : ''}
-                ${drv ? renderFlagSVG(drv.nat, 22, 14) : ''}
+                ${drv ? renderFlagSVG(drv.nat, 20, 13) : ''}
                 <span class="ic-winner-name">${w.label}</span>
               </div>
             `;
           }).join('')}
         </div>
         <div class="ic-funfact-glass">
-          <div class="ic-kicker" style="color:#f5d77f;margin-bottom:4px">ARCHIV FORMULE 1 · OD ROKU ${gp.firstGp}</div>
-          <p>${gp.funFact}</p>
+          <div class="ic-kicker" style="color:#94a3b8;margin-bottom:4px">F1 DATA // PRVNÍ GP ${gp.firstGp}</div>
+          <p style="margin:0">${gp.funFact}</p>
         </div>
       </div>
     </div>
@@ -334,15 +313,15 @@ function renderCutsceneAct3(gp) {
   stage.innerHTML = `
     <div class="ic-act3-wrap">
       <div class="ic-act3-header">
-        <div class="ic-kicker" style="color:#f5d77f">HISTORICKÉ KRONIKY · ${gp.track.toUpperCase()}</div>
-        <h2 class="ic-act-heading" style="font-size:34px;margin:4px 0 0">Nejlegendárnější momenty historie</h2>
+        <div class="ic-kicker">F1 ARCHIVE // ${gp.track.toUpperCase()}</div>
+        <h2 class="ic-act-heading" style="font-size:32px;margin:2px 0 0">Klíčové momenty historie</h2>
       </div>
 
       <div class="ic-moments-grid">
         ${moments.map((m, idx) => {
           const imgs = (m.drivers || []).map(id => DRIVER_MAP[id]).filter(Boolean);
           return `
-            <div class="ic-moment-card" style="--stagger:${idx};border-top:3px solid ${gp.color}">
+            <div class="ic-moment-card" style="--stagger:${idx}">
               <div class="ic-moment-top">
                 <span class="ic-year-badge num">${m.year}</span>
                 <div class="ic-moment-avatars">
@@ -372,23 +351,22 @@ function renderCutsceneAct4(gp) {
     <div class="ic-act4-wrap">
       <div class="ic-act4-head">
         <div>
-          <div class="ic-kicker" style="color:#fca5a5">OFICIÁLNÍ KVALIFIKACE DOKONČENA</div>
-          <h2 class="ic-act-heading" style="font-size:30px;margin:2px 0 0">Aktuální startovní rošt — ${gp.name}</h2>
+          <div class="ic-kicker">FIA OFFICIAL CLASSIFICATION // QUALIFYING</div>
+          <h2 class="ic-act-heading" style="font-size:28px;margin:2px 0 0">Startovní rošt — ${gp.name}</h2>
         </div>
         <div class="ic-pole-badge">
-          <span style="font-size:10px;letter-spacing:0.12em;color:#f5d77f;font-weight:800">POLE POSITION P1</span>
-          <div style="display:flex;align-items:center;gap:8px;margin-top:3px">
-            <img src="${getDriverLocalPhoto(pole.driver.id)}" alt="${pole.driver.name}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top center" onerror="this.style.display='none'"/>
-            ${renderFlagSVG(pole.driver.nat, 18, 12)}
-            <b style="font-size:14px;color:#fff">${pole.driver.name}</b>
-          </div>
+          <span class="ic-pole-tag">POLE</span>
+          <img src="${getDriverLocalPhoto(pole.driver.id)}" alt="${pole.driver.name}" style="width:28px;height:28px;object-fit:cover;object-position:top center;border:1px solid rgba(255,255,255,0.25)" onerror="this.style.display='none'"/>
+          ${renderFlagSVG(pole.driver.nat, 18, 12)}
+          <b style="font-size:14px;color:#fff">${pole.driver.name}</b>
+          ${pole.qualiTimeStr ? `<span class="num" style="color:#facc15;font-size:12px;margin-left:4px">${pole.qualiTimeStr}</span>` : ''}
         </div>
       </div>
 
       <div class="ic-starting-grid">
         ${grid.map((item, idx) => `
           <div class="ic-grid-slot ${item.isPlayer ? 'is-player' : ''}" style="--stagger:${idx}">
-            <div class="ic-grid-pos num">P${idx + 1}</div>
+            <div class="ic-grid-pos num">${idx + 1}</div>
             <span class="ic-grid-stripe" style="background:${item.color}"></span>
             <img src="${getDriverLocalPhoto(item.driver.id)}" alt="${item.driver.name}" class="ic-grid-avatar" onerror="this.style.display='none'"/>
             <div style="min-width:0;flex:1">
@@ -398,7 +376,7 @@ function renderCutsceneAct4(gp) {
               </div>
               <div class="ic-grid-team">${item.teamName}</div>
             </div>
-            <span class="ic-grid-ovr num">${item.isPlayer ? 'TVŮJ TÝM' : `OVR ${item.driver.ovr}`}</span>
+            <span class="ic-grid-ovr num">${item.qualiGapStr || (item.isPlayer ? 'TVŮJ TÝM' : `OVR ${item.driver.ovr}`)}</span>
           </div>
         `).join('')}
       </div>

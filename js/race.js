@@ -299,7 +299,91 @@ function renderPreRaceCutscene(gp, animateIntro = false) {
   `;
 }
 
-/* ==================== 20-CAR GRAND PRIX SIMULATOR ==================== */
+/* ==================== 20-CAR GRAND PRIX SIMULATOR (REWORKED) ==================== */
+let lightsOutState = null;
+let lightsOutTimers = [];
+let lightsOutKeyHandler = null;
+let raceMiniAnim = null;
+let raceMiniKeyHandler = null;
+let raceEventState = null;
+
+function clearLightsOutAsync() {
+  lightsOutTimers.forEach(clearTimeout);
+  lightsOutTimers = [];
+  if (lightsOutKeyHandler) {
+    window.removeEventListener('keydown', lightsOutKeyHandler);
+    lightsOutKeyHandler = null;
+  }
+}
+
+function clearRaceMinigameAsync() {
+  if (raceMiniAnim) {
+    cancelAnimationFrame(raceMiniAnim);
+    raceMiniAnim = null;
+  }
+  if (raceMiniKeyHandler) {
+    window.removeEventListener('keydown', raceMiniKeyHandler);
+    raceMiniKeyHandler = null;
+  }
+}
+
+function buildRaceWeatherForecast(gp) {
+  const total = gp.laps;
+  const w1End = Math.max(2, Math.floor(total * 0.33));
+  const w2End = Math.max(w1End + 2, Math.floor(total * 0.68));
+  const basePct = Math.round(gp.rainChance * 100);
+
+  // Decide realistic rain arc so player can actually anticipate rain from the forecast bar
+  const rainRoll = Math.random();
+  let p1 = Math.max(5, Math.min(35, Math.round(basePct * 0.45)));
+  let p2 = Math.max(10, Math.min(92, Math.round(basePct * (rainRoll < gp.rainChance ? 1.35 : 0.75) + (Math.random() * 18 - 6))));
+  let p3 = Math.max(10, Math.min(95, Math.round(basePct * (rainRoll < gp.rainChance * 0.8 ? 1.25 : 0.65) + (Math.random() * 20 - 8))));
+
+  const willRainMid = p2 >= 58;
+  const willRainLate = p3 >= 60;
+
+  return {
+    windows: [
+      { label: `Kola 1–${w1End}`, from: 1, to: w1End, rainPct: p1, willRain: false },
+      { label: `Kola ${w1End + 1}–${w2End}`, from: w1End + 1, to: w2End, rainPct: p2, willRain: willRainMid },
+      { label: `Kola ${w2End + 1}–${total}`, from: w2End + 1, to: total, rainPct: p3, willRain: willRainLate }
+    ],
+    rainTriggered: false,
+    dryTriggered: false,
+    wetness: 0
+  };
+}
+
+function renderWeatherForecastBar(currentLap = 1) {
+  const el = document.getElementById('raceWeatherForecastBar');
+  if (!el || !race || !race.forecast) return;
+  const fc = race.forecast;
+  const wetPct = Math.round(fc.wetness);
+  const stateLabel = race.weather === 'rain' ? 'DÉŠŤ NA TRATI' : wetPct > 15 ? 'VLHKO' : 'SUCHÁ TRAŤ';
+  const stateColor = race.weather === 'rain' ? '#38bdf8' : '#34d399';
+
+  el.innerHTML = `
+    <div class="f1-fc-current">
+      <span class="f1-fc-tag">WEATHER RADAR</span>
+      <b style="color:${stateColor}">${stateLabel}</b>
+      <span class="num" style="color:#94a3b8;font-size:11px">Mokrost: <b style="color:#fff">${wetPct}%</b></span>
+    </div>
+    <div class="f1-fc-windows">
+      ${fc.windows.map(w => {
+        const isCurrent = currentLap >= w.from && currentLap <= w.to;
+        const icon = w.rainPct >= 65 ? '⛈' : w.rainPct >= 38 ? '🌧' : '☀';
+        const clr = w.rainPct >= 65 ? '#38bdf8' : w.rainPct >= 38 ? '#facc15' : '#94a3b8';
+        return `
+          <div class="f1-fc-slot ${isCurrent ? 'active' : ''}">
+            <span class="f1-fc-laps num">${w.label}</span>
+            <span class="f1-fc-pct num" style="color:${clr}">${icon} ${w.rainPct}% déšť</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function startSeasonRace(strategy = null) {
   const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
   const compGrid = (pendingRaceGrid && pendingRaceGrid.gpId === gp.id) ? pendingRaceGrid : computePendingRaceGrid(gp);
@@ -307,6 +391,13 @@ function startSeasonRace(strategy = null) {
   const strat = strategy || preRaceStrategy;
   const grid = compGrid.grid;
   pendingRaceGrid = null;
+
+  clearLightsOutAsync();
+  clearRaceMinigameAsync();
+  const evOv = document.getElementById('raceEventOverlay');
+  if (evOv) evOv.classList.add('hidden');
+  const mgOv = document.getElementById('raceMinigameOverlay');
+  if (mgOv) mgOv.classList.add('hidden');
 
   const cars = grid.map((item, idx) => {
     const pStrat = item.isPlayer ? strat[item.slot] : null;
@@ -318,6 +409,7 @@ function startSeasonRace(strategy = null) {
       fullName: item.driver.name,
       nat: item.driver.nat,
       teamId: item.teamId,
+      teamName: item.teamName,
       color: item.color,
       isPlayer: item.isPlayer,
       slot: item.slot,
@@ -326,6 +418,7 @@ function startSeasonRace(strategy = null) {
       progress: -idx * 0.011,
       lap: 1,
       finished: false,
+      dnf: false,
       finishTime: 0,
       bestLap: 999,
       lapStartTime: 0,
@@ -337,7 +430,9 @@ function startSeasonRace(strategy = null) {
       pitNext: false,
       plannedPitLap: pStrat ? (pStrat.plannedPitLap || 0) : 0,
       pitCompound: pStrat ? pStrat.pitCompound : item.pitCompound,
-      inPitTimer: 0
+      inPitTimer: 0,
+      tempSpeedMult: 1,
+      tempSpeedTimer: 0
     };
   });
 
@@ -346,13 +441,18 @@ function startSeasonRace(strategy = null) {
     diff,
     cars,
     started: false,
+    paused: false,
     finished: false,
     speedMult: 1,
     weather: 'dry',
+    forecast: buildRaceWeatherForecast(gp),
     rainDrops: Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() * 0.7 })),
     safetyCarTimer: 0,
+    vscTimer: 0,
     elapsed: 0,
-    eventCooldown: 8,
+    eventCooldown: 6.5,
+    eventsFired: 0,
+    usedEvents: {},
     lastTime: 0
   };
 
@@ -368,8 +468,9 @@ function startSeasonRace(strategy = null) {
   document.getElementById('raceLap').textContent = '1';
   document.getElementById('raceWeatherPill').textContent = 'SUCHO · 24 °C';
   document.getElementById('raceScPill').classList.add('hidden');
+  renderWeatherForecastBar(1);
   setRaceSpeed(1);
-  setRadio(`Kvalifikace dokončena! Vozy stojí na roštu okruhu ${gp.track}. Sleduj 5 červených světel.`);
+  setRadio(`Vozy stojí na roštu okruhu ${gp.track}. Sleduj 5 červených světel a reaguj okamžitě po zhasnutí!`);
   renderPitWallControls();
 
   requestAnimationFrame(() => {
@@ -380,45 +481,136 @@ function startSeasonRace(strategy = null) {
   runF1StartLights();
 }
 
+/* ==================== LIGHTS OUT REACTION MINIGAME ==================== */
 function runF1StartLights() {
+  clearLightsOutAsync();
   const overlay = document.getElementById('startLightsOverlay');
   const lights = overlay.querySelectorAll('.f1-light');
   const txt = document.getElementById('startLightsText');
+  const btn = document.getElementById('startLightsActionBtn');
+  const res = document.getElementById('startLightsResult');
+
   overlay.classList.remove('hidden');
   lights.forEach(l => {
     l.style.background = '#171d29';
     l.style.boxShadow = 'inset 0 2px 6px rgba(0,0,0,0.8)';
     l.style.borderColor = 'rgba(255,255,255,0.12)';
   });
-  txt.textContent = 'FORMOVACÍ KOLO DOKONČENO — PŘIPRAVIT KE STARTU';
+  txt.textContent = 'ČEKEJ NA ZHASNUTÍ 5 ČERVENÝCH SVĚTEL...';
+  if (btn) {
+    btn.textContent = 'NEKLIKEJ PŘEDČASNĚ — ČEKEJ NA LIGHTS OUT!';
+    btn.classList.remove('ready');
+    btn.disabled = false;
+  }
+  if (res) res.textContent = '';
+
+  lightsOutState = { phase: 'arming', goTime: 0, resolved: false };
+
+  lightsOutKeyHandler = (e) => {
+    if (e.code === 'Space' && lightsOutState && !lightsOutState.resolved) {
+      e.preventDefault();
+      triggerLightsOutReaction();
+    }
+  };
+  window.addEventListener('keydown', lightsOutKeyHandler);
 
   for (let i = 0; i < 5; i++) {
-    setTimeout(() => {
-      if (!race) return;
+    lightsOutTimers.push(setTimeout(() => {
+      if (!race || !lightsOutState || lightsOutState.resolved) return;
       lights[i].style.background = '#e10600';
       lights[i].style.borderColor = '#ff6b66';
       lights[i].style.boxShadow = '0 0 30px #e10600, inset 0 2px 6px rgba(255,255,255,0.45)';
       SoundFX.beepLow();
-    }, (i + 1) * 380);
+    }, (i + 1) * 340));
   }
 
-  setTimeout(() => {
-    if (!race) return;
+  const randomHold = 650 + Math.floor(Math.random() * 1250);
+  lightsOutTimers.push(setTimeout(() => {
+    if (!race || !lightsOutState || lightsOutState.resolved) return;
     lights.forEach(l => {
       l.style.background = '#171d29';
       l.style.boxShadow = 'none';
     });
-    txt.textContent = 'LIGHTS OUT AND AWAY WE GO!';
+    lightsOutState.phase = 'go';
+    lightsOutState.goTime = performance.now();
+    txt.textContent = 'LIGHTS OUT! STARTUJ TEĎ!';
+    if (btn) {
+      btn.textContent = 'START! KLIKNI / MEZERNÍK!';
+      btn.classList.add('ready');
+    }
     SoundFX.beepGo();
+
+    // Auto-resolve if player doesn't click within 1.5s
+    lightsOutTimers.push(setTimeout(() => {
+      if (lightsOutState && !lightsOutState.resolved) {
+        finishLightsOutStart('slow', 1.5);
+      }
+    }, 1500));
+  }, 5 * 340 + randomHold));
+}
+
+function triggerLightsOutReaction() {
+  if (!race || !lightsOutState || lightsOutState.resolved) return;
+  if (lightsOutState.phase === 'arming') {
+    finishLightsOutStart('jump', 0);
+  } else if (lightsOutState.phase === 'go') {
+    const rt = (performance.now() - lightsOutState.goTime) / 1000;
+    if (rt <= 0.28) finishLightsOutStart('perfect', rt);
+    else if (rt <= 0.52) finishLightsOutStart('good', rt);
+    else finishLightsOutStart('slow', rt);
+  }
+}
+
+function finishLightsOutStart(rating, rt) {
+  if (!race || !lightsOutState || lightsOutState.resolved) return;
+  lightsOutState.resolved = true;
+  clearLightsOutAsync();
+
+  const overlay = document.getElementById('startLightsOverlay');
+  const txt = document.getElementById('startLightsText');
+  const btn = document.getElementById('startLightsActionBtn');
+  const res = document.getElementById('startLightsResult');
+  if (btn) btn.disabled = true;
+
+  let boost = 0;
+  let radioMsg = '';
+  if (rating === 'perfect') {
+    boost = 0.082;
+    if (res) { res.textContent = `⚡ DOKONALÝ START (${rt.toFixed(3)} s) — RAKETOVÝ BOOST OBOU MONOPOSTŮ!`; res.style.color = '#c084fc'; }
+    radioMsg = `Blesková reakce ${rt.toFixed(3)} s! Oba tvoje vozy vystřelily vpřed!`;
+    SoundFX.iconFanfare();
+  } else if (rating === 'good') {
+    boost = 0.04;
+    if (res) { res.textContent = `✓ DOBRÝ START (${rt.toFixed(3)} s) — ČISTÁ AKCELERACE!`; res.style.color = '#34d399'; }
+    radioMsg = `Čistý start (${rt.toFixed(3)} s)! Vozy drží optimální trakci do 1. zatáčky.`;
+    SoundFX.chime();
+  } else if (rating === 'jump') {
+    boost = -0.045;
+    if (res) { res.textContent = '⚠ ULITÝ START! PROKLUZ SPOJKY & ZTRÁTA POZIC!'; res.style.color = '#f87171'; }
+    radioMsg = 'Ulitý start! Anti-stall systém přibrzdil rozjezd obou monopostů!';
+    SoundFX.beepLow();
+  } else {
+    boost = -0.015;
+    if (res) { res.textContent = `POMALEJŠÍ ROZJEZD (${rt.toFixed(2)} s) — SOUPEŘI ÚTOČÍ`; res.style.color = '#fbbf24'; }
+    radioMsg = 'Pomalejší reakce na světla — piloti brání pozice v 1. zatáčce!';
+  }
+
+  race.cars.filter(c => c.isPlayer).forEach(c => {
+    c.progress += boost;
+  });
+
+  if (txt) txt.textContent = 'LIGHTS OUT AND AWAY WE GO!';
+  setRadio(radioMsg);
+
+  setTimeout(() => {
+    if (!race) return;
+    if (overlay) overlay.classList.add('hidden');
     race.started = true;
+    race.paused = false;
     race.lastTime = performance.now();
-    setTimeout(() => {
-      if (overlay) overlay.classList.add('hidden');
-    }, 420);
-    setRadio('Světla zhasla! Všech 20 monopostů akceleruje do první brzdné zóny!');
     if (raceAnimId) cancelAnimationFrame(raceAnimId);
     raceAnimId = requestAnimationFrame(raceLoop);
-  }, 2450);
+  }, 680);
 }
 
 function setRaceSpeed(mult) {
@@ -442,10 +634,558 @@ function setRadio(msg) {
 }
 
 function abortRace() {
+  clearLightsOutAsync();
+  clearRaceMinigameAsync();
   if (raceAnimId) cancelAnimationFrame(raceAnimId);
+  const evOv = document.getElementById('raceEventOverlay');
+  if (evOv) evOv.classList.add('hidden');
+  const mgOv = document.getElementById('raceMinigameOverlay');
+  if (mgOv) mgOv.classList.add('hidden');
   race = null;
   MusicPlayer.setContextMood('menu');
   navigate('season');
+}
+
+function pauseRaceForModal() {
+  if (!race) return;
+  race.paused = true;
+  if (raceAnimId) {
+    cancelAnimationFrame(raceAnimId);
+    raceAnimId = null;
+  }
+}
+
+function resumeRaceFromModal() {
+  const evOv = document.getElementById('raceEventOverlay');
+  if (evOv) evOv.classList.add('hidden');
+  const mgOv = document.getElementById('raceMinigameOverlay');
+  if (mgOv) mgOv.classList.add('hidden');
+  raceEventState = null;
+  clearRaceMinigameAsync();
+  if (!race || race.finished) return;
+  race.paused = false;
+  race.lastTime = performance.now();
+  renderPitWallControls();
+  if (raceAnimId) cancelAnimationFrame(raceAnimId);
+  raceAnimId = requestAnimationFrame(raceLoop);
+}
+
+/* ==================== BROADCAST RACE EVENTS (PAUSE & DECIDE) ==================== */
+function openRaceEventModal(cfg) {
+  if (!race || race.finished || race.paused) return;
+  pauseRaceForModal();
+  raceEventState = { ...cfg, selectedComp: cfg.defaultComp || (race.weather === 'rain' ? 'I' : 'M') };
+  SoundFX.beepLow();
+  renderRaceEventModal();
+}
+
+function setRaceEventComp(cp) {
+  if (!raceEventState) return;
+  raceEventState.selectedComp = cp;
+  SoundFX.click();
+  renderRaceEventModal();
+}
+
+function executeRaceEventPitChoice(mode) {
+  if (!race || !raceEventState) return;
+  const cp = raceEventState.selectedComp || 'M';
+  const pCars = race.cars.filter(c => c.isPlayer && !c.finished && !c.dnf);
+
+  if (mode === 'car0' && pCars[0]) {
+    pCars[0].pitNext = true;
+    pCars[0].plannedPitLap = 0;
+    pCars[0].pitCompound = cp;
+    setRadio(`BOX BOX! ${pCars[0].fullName} povolán do boxů pro směs (${cp})!`);
+  } else if (mode === 'car1' && pCars[1]) {
+    pCars[1].pitNext = true;
+    pCars[1].plannedPitLap = 0;
+    pCars[1].pitCompound = cp;
+    setRadio(`BOX BOX! ${pCars[1].fullName} povolán do boxů pro směs (${cp})!`);
+  } else if (mode === 'both') {
+    pCars.forEach(c => {
+      c.pitNext = true;
+      c.plannedPitLap = 0;
+      c.pitCompound = cp;
+    });
+    setRadio(`DOUBLE STACK! Oba monoposty míří do boxů pro sadu (${cp})!`);
+  } else {
+    setRadio('Tým zůstává na trati — držíme pozici na dráze!');
+  }
+  SoundFX.chime();
+  resumeRaceFromModal();
+}
+
+function executeRaceEventCustomChoice(idx) {
+  if (!race || !raceEventState || !raceEventState.choices) return;
+  const ch = raceEventState.choices[idx];
+  const keepPaused = ch && ch.keepPaused;
+  if (ch && ch.fn) ch.fn();
+  SoundFX.click();
+  if (!keepPaused) {
+    resumeRaceFromModal();
+  }
+}
+
+function renderRaceEventModal() {
+  const ov = document.getElementById('raceEventOverlay');
+  if (!ov || !raceEventState || !race) return;
+  const ev = raceEventState;
+  const pCars = race.cars.filter(c => c.isPlayer).sort((a, b) => a.slot - b.slot);
+  const compMeta = {
+    S: { name: 'Soft', color: '#e10600', text: '#fff' },
+    M: { name: 'Medium', color: '#eab308', text: '#090c12' },
+    H: { name: 'Hard', color: '#f8fafc', text: '#090c12' },
+    I: { name: 'Inter', color: '#10b981', text: '#090c12' },
+    W: { name: 'Wet', color: '#38bdf8', text: '#090c12' }
+  };
+
+  ov.classList.remove('hidden');
+  ov.innerHTML = `
+    <div class="f1-evt-card" style="border-top:4px solid ${ev.accent || '#e10600'}">
+      <div class="f1-evt-banner" style="background:${ev.accent || '#e10600'};color:${ev.accentText || '#fff'}">
+        <span>${ev.banner}</span>
+        <span class="num">KOLO ${document.getElementById('raceLap')?.textContent || '1'} / ${race.gp.laps}</span>
+      </div>
+
+      <div class="f1-evt-body">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          ${ev.driver ? `
+            <img src="${getDriverLocalPhoto(ev.driver.id)}" alt="${ev.driver.fullName || ev.driver.name}" class="f1-evt-portrait" style="border-color:${ev.accent || '#e10600'}" onerror="this.style.display='none'"/>
+          ` : ''}
+          <div>
+            <h3 class="f1-evt-title">${ev.title}</h3>
+            <p class="f1-evt-desc">${ev.desc}</p>
+          </div>
+        </div>
+
+        ${ev.pitOffer ? `
+          <div class="f1-evt-pit-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <span style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:#94a3b8;text-transform:uppercase">ZVOL SMĚS PNEU PRO BOX:</span>
+              <div style="display:flex;gap:6px">
+                ${['S', 'M', 'H', 'I', 'W'].map(cp => {
+                  const active = ev.selectedComp === cp;
+                  const m = compMeta[cp];
+                  return `<button type="button" onclick="setRaceEventComp('${cp}')" class="f1-q-pill num ${active ? 'active' : ''}" style="${active ? `background:${m.color};color:${m.text};border-color:${m.color}` : ''}">${cp} · ${m.name}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="f1-evt-choices-grid">
+              ${pCars[0] ? `
+                <button type="button" onclick="executeRaceEventPitChoice('car0')" class="f1-q-choice-btn">
+                  <b>PIT JEN #1 ${pCars[0].fullName}</b>
+                  <span>Pneu: ${pCars[0].tyre} (${Math.round(pCars[0].tyreLife)}%) → ${ev.selectedComp}</span>
+                </button>
+              ` : ''}
+              ${pCars[1] ? `
+                <button type="button" onclick="executeRaceEventPitChoice('car1')" class="f1-q-choice-btn">
+                  <b>PIT JEN #2 ${pCars[1].fullName}</b>
+                  <span>Pneu: ${pCars[1].tyre} (${Math.round(pCars[1].tyreLife)}%) → ${ev.selectedComp}</span>
+                </button>
+              ` : ''}
+              <button type="button" onclick="executeRaceEventPitChoice('both')" class="f1-q-choice-btn accent">
+                <b>DOUBLE STACK — PIT OBA VOZY</b>
+                <span>Oba monoposty přezují na sadu (${ev.selectedComp})</span>
+              </button>
+              <button type="button" onclick="executeRaceEventPitChoice('stay')" class="f1-q-choice-btn">
+                <b>ZŮSTAT NA TRATI</b>
+                <span>Nezastavovat a držet aktuální pozice</span>
+              </button>
+            </div>
+          </div>
+        ` : `
+          <div class="f1-evt-choices-grid">
+            ${(ev.choices || []).map((c, idx) => `
+              <button type="button" onclick="executeRaceEventCustomChoice(${idx})" class="f1-q-choice-btn ${c.primary ? 'accent' : ''}">
+                <b>${c.label}</b>
+                <span>${c.sub}</span>
+              </button>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== MID-RACE MINIGAMES (PIT STOP & ERS OVERTAKE) ==================== */
+let activeRaceMinigame = null;
+
+function openPitStopMinigame(car, basePitDuration) {
+  if (!race || race.paused) return;
+  pauseRaceForModal();
+  activeRaceMinigame = {
+    type: 'pit',
+    car,
+    basePitDuration,
+    pos: 10,
+    dir: 1,
+    stopped: false
+  };
+  renderRaceMinigameOverlay();
+  startRaceMinigameLoop();
+}
+
+function openErsOvertakeMinigame(car, rival) {
+  if (!race) return;
+  const evOv = document.getElementById('raceEventOverlay');
+  if (evOv) evOv.classList.add('hidden');
+  pauseRaceForModal();
+  activeRaceMinigame = {
+    type: 'ers',
+    car,
+    rival,
+    pos: 8,
+    dir: 1,
+    stopped: false
+  };
+  renderRaceMinigameOverlay();
+  startRaceMinigameLoop();
+}
+
+function startRaceMinigameLoop() {
+  clearRaceMinigameAsync();
+  raceMiniKeyHandler = (e) => {
+    if (e.code === 'Space' && activeRaceMinigame && !activeRaceMinigame.stopped) {
+      e.preventDefault();
+      resolveRaceMinigame(false);
+    }
+  };
+  window.addEventListener('keydown', raceMiniKeyHandler);
+
+  let last = performance.now();
+  function tick(now) {
+    if (!activeRaceMinigame || activeRaceMinigame.stopped) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const speed = activeRaceMinigame.type === 'ers' ? 158 : 138;
+    activeRaceMinigame.pos += activeRaceMinigame.dir * dt * speed;
+    if (activeRaceMinigame.pos >= 98) {
+      activeRaceMinigame.pos = 98;
+      activeRaceMinigame.dir = -1;
+    } else if (activeRaceMinigame.pos <= 2) {
+      activeRaceMinigame.pos = 2;
+      activeRaceMinigame.dir = 1;
+    }
+    const c = document.getElementById('raceMiniCursor');
+    if (c) c.style.left = `${activeRaceMinigame.pos.toFixed(1)}%`;
+    raceMiniAnim = requestAnimationFrame(tick);
+  }
+  raceMiniAnim = requestAnimationFrame(tick);
+}
+
+function resolveRaceMinigame(autoSkip = false) {
+  if (!activeRaceMinigame || activeRaceMinigame.stopped) return;
+  activeRaceMinigame.stopped = true;
+  clearRaceMinigameAsync();
+
+  const mg = activeRaceMinigame;
+  const dist = autoSkip ? 14 : Math.abs(mg.pos - 50);
+  const fb = document.getElementById('raceMiniFeedback');
+
+  if (mg.type === 'pit') {
+    let mult = 1.0;
+    if (dist <= 7) {
+      mult = 0.58;
+      if (fb) { fb.textContent = '⚡ 1.92 s — SVĚTOVÝ REKORD MECHANIKŮ!'; fb.style.color = '#c084fc'; }
+      setRadio(`NEUVĚŘITELNÝ PIT STOP 1.92 s pro ${mg.car.fullName}! Mechanici získali obrovský náskok!`);
+      SoundFX.iconFanfare();
+    } else if (dist <= 18) {
+      mult = 0.85;
+      if (fb) { fb.textContent = '✓ 2.45 s — ČISTÁ ZASTÁVKA V BOXECH'; fb.style.color = '#34d399'; }
+      setRadio(`Rychlý pit stop 2.45 s pro ${mg.car.fullName}.`);
+      SoundFX.chime();
+    } else {
+      mult = 1.55;
+      if (fb) { fb.textContent = '⚠ 4.40 s — ZASEKNUTÁ MATICE KOLA!'; fb.style.color = '#f87171'; }
+      setRadio(`Problém na pravém předním kole! ${mg.car.fullName} ztratil čas v boxech!`);
+      SoundFX.beepLow();
+    }
+    mg.car.inPitTimer = mg.basePitDuration * mult;
+  } else if (mg.type === 'ers') {
+    if (dist <= 8) {
+      mg.car.progress += 0.085;
+      mg.car.ers = Math.min(100, mg.car.ers + 20);
+      if (fb) { fb.textContent = `⚡ MISTROVSKÉ PŘEDJETÍ! ${mg.car.code} JE PŘED ${mg.rival.code}!`; fb.style.color = '#c084fc'; }
+      setRadio(`Brilantní manévr! ${mg.car.fullName} využil DRS + ERS a čistě předjel ${mg.rival.fullName}!`);
+      SoundFX.iconFanfare();
+    } else if (dist <= 19) {
+      mg.car.progress += 0.045;
+      if (fb) { fb.textContent = `✓ ÚSPĚŠNÝ ÚTOK NA BRZDÁCH!`; fb.style.color = '#34d399'; }
+      setRadio(`${mg.car.fullName} se dotáhl a posouvá se vpřed!`);
+      SoundFX.chime();
+    } else {
+      mg.car.ers = Math.max(0, mg.car.ers - 20);
+      mg.car.tyreLife = Math.max(5, mg.car.tyreLife - 6);
+      if (fb) { fb.textContent = '⚠ PROBRZDĚNÍ! SOUPEŘ POZICI UBRÁNIL'; fb.style.color = '#f87171'; }
+      setRadio(`${mg.car.fullName} probrzdil v útoku na ${mg.rival.fullName} a spálil baterii!`);
+      SoundFX.beepLow();
+    }
+  }
+
+  setTimeout(() => {
+    activeRaceMinigame = null;
+    resumeRaceFromModal();
+  }, 750);
+}
+
+function renderRaceMinigameOverlay() {
+  const ov = document.getElementById('raceMinigameOverlay');
+  if (!ov || !activeRaceMinigame) return;
+  const mg = activeRaceMinigame;
+  const isPit = mg.type === 'pit';
+
+  ov.classList.remove('hidden');
+  ov.innerHTML = `
+    <div class="f1-evt-card" style="border-top:4px solid ${isPit ? '#facc15' : '#a855f7'}">
+      <div class="f1-evt-banner" style="background:${isPit ? '#facc15' : '#a855f7'};color:${isPit ? '#090c12' : '#fff'}">
+        <span>${isPit ? 'PIT CREW MINIHRA // PŘEZUTÍ KOL' : 'DRS + ERS DUEL // PŘEDJÍŽDĚCÍ MANÉVR'}</span>
+        <span>${mg.car.code}</span>
+      </div>
+      <div class="f1-evt-body" style="text-align:center">
+        <h3 class="f1-evt-title" style="margin-bottom:6px">
+          ${isPit ? `${mg.car.fullName} vjíždí do boxů (${mg.car.pitCompound})` : `${mg.car.fullName} útočí na ${mg.rival.fullName}!`}
+        </h3>
+        <p class="f1-evt-desc" style="margin-bottom:18px">
+          ${isPit ? 'Zastav utahovák ve fialové zóně pro rekordní pit stop 1.9 s!' : 'Načasuj plný výkon ERS ve fialové zóně a vyřaď soupeře na brzdách!'}
+        </p>
+
+        <div class="f1-timing-bar-wrap">
+          <div class="f1-timing-zone green" style="left:32%;width:36%"></div>
+          <div class="f1-timing-zone purple" style="left:43%;width:14%"></div>
+          <div id="raceMiniCursor" class="f1-timing-cursor" style="left:${mg.pos}%"></div>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:18px">
+          <button type="button" onclick="resolveRaceMinigame(false)" class="f1-q-primary-btn" style="min-width:220px">
+            ${isPit ? 'UTÁHNOUT KOLA (MEZERNÍK)' : 'AKTIVOVAT ERS (MEZERNÍK)'}
+          </button>
+          <button type="button" onclick="resolveRaceMinigame(true)" class="gt-btn gt-btn-dark-ghost">
+            Auto
+          </button>
+        </div>
+        <div id="raceMiniFeedback" class="num" style="margin-top:12px;font-size:15px;font-weight:900;min-height:22px"></div>
+      </div>
+    </div>
+  `;
+}
+
+function triggerDynamicRaceEvent(sorted, currentLap) {
+  if (!race || race.paused || race.finished) return;
+  if (currentLap >= race.gp.laps) return;
+
+  const fc = race.forecast;
+  // 1. Forecast-driven RAIN ARRIVAL event
+  const activeWin = fc.windows.find(w => currentLap >= w.from && currentLap <= w.to);
+  if (activeWin && activeWin.willRain && race.weather === 'dry' && !fc.rainTriggered) {
+    fc.rainTriggered = true;
+    race.weather = 'rain';
+    fc.wetness = 74;
+    document.getElementById('raceWeatherPill').textContent = 'DÉŠŤ NA TRATI · I / W';
+    renderWeatherForecastBar(currentLap);
+    openRaceEventModal({
+      banner: 'WEATHER ALERT // DÉŠŤ NA TRATI',
+      accent: '#0284c7',
+      accentText: '#fff',
+      title: 'Nad 2. sektorem se strhl déšť!',
+      desc: 'Asfalt rychle klouže a slicky ztrácejí přilnavost. Chceš okamžitě povolat monoposty pro Intermediates (I) nebo Wet (W)?',
+      pitOffer: true,
+      defaultComp: 'I'
+    });
+    return;
+  }
+
+  // 2. Forecast-driven TRACK DRYING event
+  if (activeWin && !activeWin.willRain && race.weather === 'rain' && !fc.dryTriggered) {
+    fc.dryTriggered = true;
+    race.weather = 'dry';
+    fc.wetness = 12;
+    document.getElementById('raceWeatherPill').textContent = 'SUCHO · TRAŤ OSYCHÁ';
+    renderWeatherForecastBar(currentLap);
+    openRaceEventModal({
+      banner: 'WEATHER UPDATE // TRAŤ OSYCHÁ',
+      accent: '#10b981',
+      accentText: '#090c12',
+      title: 'Vyjíždí se suchá stopa!',
+      desc: 'Déšť ustal a pneumatiky do mokra se přehřívají. Ideální chvíle pro přezutí zpět na Soft (S) nebo Medium (M)!',
+      pitOffer: true,
+      defaultComp: 'S'
+    });
+    return;
+  }
+
+  // 3. Curated Pool of High-Drama F1 Race Events
+  const pool = [];
+  const aiAlive = race.cars.filter(c => !c.isPlayer && !c.dnf && !c.finished);
+  const pAlive = race.cars.filter(c => c.isPlayer && !c.dnf && !c.finished);
+
+  if (race.safetyCarTimer <= 0 && !race.usedEvents.sc && aiAlive.length > 4) {
+    pool.push('safety_car_crash');
+  }
+  if (race.safetyCarTimer <= 0 && race.vscTimer <= 0 && !race.usedEvents.vsc) {
+    pool.push('vsc');
+  }
+  if (!race.usedEvents.drs && pAlive.length > 0) {
+    pool.push('drs_overtake');
+  }
+  if (!race.usedEvents.overheat && pAlive.length > 0) {
+    pool.push('engine_overheat');
+  }
+  if (!race.usedEvents.debris && pAlive.length > 0) {
+    pool.push('debris_puncture');
+  }
+  if (!race.usedEvents.team_orders && pAlive.length === 2 && Math.abs(pAlive[0].progress - pAlive[1].progress) < 0.14) {
+    pool.push('team_orders');
+  }
+
+  if (!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  race.usedEvents[pick] = true;
+  race.eventsFired++;
+
+  if (pick === 'safety_car_crash') {
+    const victim = aiAlive[Math.floor(Math.random() * aiAlive.length)];
+    victim.dnf = true;
+    race.safetyCarTimer = 8.0;
+    const scEl = document.getElementById('raceScPill');
+    if (scEl) {
+      scEl.textContent = 'SAFETY CAR';
+      scEl.classList.remove('hidden');
+    }
+    openRaceEventModal({
+      banner: 'SAFETY CAR DEPLOYED // NEHODA NA TRATI',
+      accent: '#eab308',
+      accentText: '#090c12',
+      driver: victim,
+      title: `${victim.fullName} (${victim.teamName}) naboural do bariéry!`,
+      desc: 'Vůz je mimo závod (DNF) a na trať vyjíždí Safety Car! Ztráta v boxech je o 40 % nižší — chceš někoho okamžitě pitnout?',
+      pitOffer: true,
+      defaultComp: race.weather === 'rain' ? 'I' : 'S'
+    });
+  } else if (pick === 'vsc') {
+    race.vscTimer = 6.0;
+    const scEl = document.getElementById('raceScPill');
+    if (scEl) {
+      scEl.textContent = 'VIRTUAL SAFETY CAR';
+      scEl.classList.remove('hidden');
+    }
+    openRaceEventModal({
+      banner: 'VIRTUAL SAFETY CAR // LEVNÉ OKNO DO BOXŮ',
+      accent: '#f59e0b',
+      accentText: '#090c12',
+      title: 'Ředitelství závodu aktivovalo VSC!',
+      desc: 'Pole musí zpomalit o 35 %. Chceš využít levnější zastávku v boxech pro čerstvou sadu pneumatik?',
+      pitOffer: true,
+      defaultComp: race.weather === 'rain' ? 'I' : 'M'
+    });
+  } else if (pick === 'drs_overtake') {
+    const hero = pAlive[0];
+    const heroIdx = sorted.findIndex(c => c.uid === hero.uid);
+    const target = heroIdx > 0 ? sorted[heroIdx - 1] : sorted[1];
+    openRaceEventModal({
+      banner: 'TEAM RADIO // PŘÍLEŽITOST K ÚTOKU',
+      accent: '#a855f7',
+      accentText: '#fff',
+      driver: hero,
+      title: `${hero.fullName} je v DRS zóně za ${target.fullName}!`,
+      desc: 'Máš plnou šanci zaútočit na brzdách s plným výkonem baterie ERS. Chceš spustit předjížděcí minihru?',
+      choices: [
+        {
+          label: '⚡ SPUSTIT ERS MINUHRU (ÚTOK!)',
+          sub: 'Načasuj útok pro okamžitý zisk pozice (+ERS bonus)',
+          primary: true,
+          keepPaused: true,
+          fn: () => openErsOvertakeMinigame(hero, target)
+        },
+        {
+          label: 'Zůstat v závěsu a šetřit pneu',
+          sub: '+12 % životnost pneu pro zbytek stintu',
+          fn: () => {
+            hero.tyreLife = Math.min(100, hero.tyreLife + 12);
+            setRadio(`${hero.fullName} šetří pneumatiky v závěsu za ${target.fullName}.`);
+          }
+        }
+      ]
+    });
+  } else if (pick === 'engine_overheat') {
+    const hero = pAlive[Math.floor(Math.random() * pAlive.length)];
+    openRaceEventModal({
+      banner: 'TECHNICAL ALERT // PŘEHŘÍVÁNÍ BRZD & PU',
+      accent: '#ef4444',
+      accentText: '#fff',
+      driver: hero,
+      title: `Vysoké teploty na voze ${hero.fullName}!`,
+      desc: 'Telemetrie hlásí přehřívání pohonné jednotky v špinavém vzduchu. Jak má inženýr reagovat?',
+      choices: [
+        {
+          label: 'Lift & Coast (Ochlazení motoru)',
+          sub: 'Jistota bez poruchy, mírné zpomalení na 1 kolo',
+          fn: () => {
+            hero.tempSpeedMult = 0.94;
+            hero.tempSpeedTimer = 4.0;
+            setRadio(`${hero.fullName} přechází na Lift & Coast — teploty klesají do normálu.`);
+          }
+        },
+        {
+          label: 'Ignorovat a tlačit naplno!',
+          sub: '65% šance na plné tempo, 35% riziko výpadku výkonu',
+          primary: true,
+          fn: () => {
+            if (Math.random() < 0.65) {
+              hero.tempSpeedMult = 1.04;
+              hero.tempSpeedTimer = 3.5;
+              setRadio(`${hero.fullName} drží plný plyn — chlazení to zvládlo!`);
+            } else {
+              hero.tempSpeedMult = 0.84;
+              hero.tempSpeedTimer = 4.5;
+              setRadio(`Výpadek MGU-H u ${hero.fullName}! Dočasná ztráta výkonu!`);
+            }
+          }
+        }
+      ]
+    });
+  } else if (pick === 'debris_puncture') {
+    const hero = pAlive[Math.floor(Math.random() * pAlive.length)];
+    openRaceEventModal({
+      banner: 'TRACK WARNING // ÚLOMKY KARBONU',
+      accent: '#f97316',
+      accentText: '#fff',
+      driver: hero,
+      title: `${hero.fullName} přejel přes úlomky předního křídla!`,
+      desc: 'Senzory hlásí pokles tlaku v levé přední pneumatice. Riskneš zůstat na trati, nebo okamžitý pit stop?',
+      pitOffer: true,
+      defaultComp: race.weather === 'rain' ? 'I' : 'M'
+    });
+  } else if (pick === 'team_orders') {
+    openRaceEventModal({
+      banner: 'PIT WALL // TÝMOVÁ REŽIE',
+      accent: '#e10600',
+      accentText: '#fff',
+      title: 'Oba tvoje monoposty bojují kolo na kolo!',
+      desc: `${pAlive[0].fullName} a ${pAlive[1].fullName} jedou těsně za sebou. Vydáš týmovou režii?`,
+      choices: [
+        {
+          label: 'Prohodit pozice (rychlejší vůz vpřed)',
+          sub: 'Čistý týmový průjezd bez ztráty času (+0.03 boost)',
+          primary: true,
+          fn: () => {
+            const lead = pAlive[0].progress >= pAlive[1].progress ? pAlive[0] : pAlive[1];
+            lead.progress += 0.03;
+            setRadio('Týmová režie provedena čistě — vedoucí vůz má volnou trať!');
+          }
+        },
+        {
+          label: 'Nechat je volně závodit (Let Them Race)',
+          sub: '+25 % ERS pro oba vozy',
+          fn: () => {
+            pAlive.forEach(c => { c.ers = Math.min(100, c.ers + 25); });
+            setRadio('Volný souboj! Oba jezdci dostávají maximální adrenalin a ERS!');
+          }
+        }
+      ]
+    });
+  }
 }
 
 function setCarPace(slot, p) {
@@ -634,26 +1374,11 @@ function getSplinePt(pts, t) {
 }
 
 function raceLoop(now) {
-  if (!race || race.finished) return;
+  if (!race || race.finished || race.paused) return;
   const rawDt = Math.min(0.05, (now - race.lastTime) / 1000);
   race.lastTime = now;
   const dt = rawDt * race.speedMult;
   race.elapsed += dt;
-
-  // Dynamic Weather & Safety Car Events
-  race.eventCooldown -= dt;
-  if (race.eventCooldown <= 0) {
-    race.eventCooldown = 11 + Math.random() * 8;
-    if (race.weather === 'dry' && Math.random() < race.gp.rainChance * 0.52) {
-      race.weather = 'rain';
-      document.getElementById('raceWeatherPill').textContent = 'DÉŠŤ NA TRATI · PŘEZUJ NA I / W';
-      setRadio('Začíná pršet! Přilnavost slicků prudce klesá — zvaž zastávku pro Intermediates (I)!');
-    } else if (race.safetyCarTimer <= 0 && Math.random() < 0.12) {
-      race.safetyCarTimer = 6.5;
-      document.getElementById('raceScPill').classList.remove('hidden');
-      setRadio('SAFETY CAR VYJÍŽDÍ NA TRAŤ! Ideální okno pro levný Pit Stop s menší ztrátou!');
-    }
-  }
 
   if (race.safetyCarTimer > 0) {
     race.safetyCarTimer -= dt;
@@ -662,12 +1387,33 @@ function raceLoop(now) {
       setRadio('Zelené vlajky! Safety Car v boxech — restart závodu!');
     }
   }
+  if (race.vscTimer > 0) {
+    race.vscTimer -= dt;
+    if (race.vscTimer <= 0 && race.safetyCarTimer <= 0) {
+      document.getElementById('raceScPill').classList.add('hidden');
+      setRadio('VSC končí — Zelené vlajky po celé trati!');
+    }
+  }
+
+  // Smooth wetness tracking
+  if (race.forecast) {
+    const targetWet = race.weather === 'rain' ? 80 : 0;
+    race.forecast.wetness += (targetWet - race.forecast.wetness) * Math.min(1, dt * 0.25);
+  }
 
   const pitDuration = Math.max(1.85, 3.4 - state.tuning.pitcrew * 0.375);
   const wearSaving = 1 - state.tuning.tires * 0.07;
 
+  let pitMinigameCar = null;
+  let pitMinigameDur = pitDuration;
+
   race.cars.forEach(car => {
-    if (car.finished) return;
+    if (car.finished || car.dnf) return;
+    if (car.tempSpeedTimer > 0) {
+      car.tempSpeedTimer -= dt;
+      if (car.tempSpeedTimer <= 0) car.tempSpeedMult = 1;
+    }
+
     if (car.inPitTimer > 0) {
       car.inPitTimer -= dt;
       if (car.inPitTimer <= 0) {
@@ -675,7 +1421,7 @@ function raceLoop(now) {
         car.tyreLife = 100;
         car.pitNext = false;
         if (car.isPlayer) {
-          setRadio(`${car.fullName} odbaven za ${pitDuration.toFixed(2)} s — čerstvá sada (${car.tyre})!`);
+          setRadio(`${car.fullName} vyjíždí z boxů na čerstvé sadě (${car.tyre})!`);
           renderPitWallControls();
         }
       }
@@ -695,12 +1441,12 @@ function raceLoop(now) {
     const paceM = car.pace === 'push' ? 1.055 : car.pace === 'eco' ? 0.95 : 1.0;
     const paceW = car.pace === 'push' ? 1.48 : car.pace === 'eco' ? 0.62 : 1.0;
 
-    spd *= paceM;
+    spd *= paceM * (car.tempSpeedMult || 1);
     if (car.tyre === 'S') spd *= 1.033;
     if (car.tyre === 'H') spd *= 0.981;
 
     if (race.weather === 'rain') {
-      if (car.tyre !== 'I' && car.tyre !== 'W') spd *= 0.81;
+      if (car.tyre !== 'I' && car.tyre !== 'W') spd *= 0.80;
       else spd *= (0.98 + (car.wetStat - 75) * 0.0015);
     } else if (car.tyre === 'I' || car.tyre === 'W') {
       spd *= 0.88;
@@ -721,7 +1467,8 @@ function raceLoop(now) {
       car.ers = Math.min(100, car.ers + (5.2 + (car.isPlayer ? state.tuning.power * 0.85 : 0)) * dt);
     }
 
-    if (race.safetyCarTimer > 0) spd *= 0.62;
+    if (race.safetyCarTimer > 0) spd *= 0.60;
+    else if (race.vscTimer > 0) spd *= 0.68;
 
     if (!car.isPlayer) {
       if (race.diff && race.diff.aiErs && race.safetyCarTimer <= 0) {
@@ -736,6 +1483,9 @@ function raceLoop(now) {
         if (race.weather === 'rain' && car.tyre !== 'I' && car.tyre !== 'W') {
           car.pitNext = true;
           car.pitCompound = 'I';
+        } else if (race.weather === 'dry' && (car.tyre === 'I' || car.tyre === 'W')) {
+          car.pitNext = true;
+          car.pitCompound = 'S';
         } else if (car.tyreLife < 26 && car.lap < race.gp.laps - 1) {
           car.pitNext = true;
           car.pitCompound = car.lap >= race.gp.laps - 3 ? 'S' : 'M';
@@ -754,7 +1504,12 @@ function raceLoop(now) {
       car.lap = newLap + 1;
 
       if (car.pitNext && car.lap <= race.gp.laps) {
-        car.inPitTimer = race.safetyCarTimer > 0 ? pitDuration * 0.65 : pitDuration;
+        const effPit = (race.safetyCarTimer > 0 || race.vscTimer > 0) ? pitDuration * 0.60 : pitDuration;
+        car.inPitTimer = effPit;
+        if (car.isPlayer && !pitMinigameCar) {
+          pitMinigameCar = car;
+          pitMinigameDur = effPit;
+        }
       }
       if (newLap >= race.gp.laps) {
         car.finished = true;
@@ -765,20 +1520,24 @@ function raceLoop(now) {
   });
 
   const sorted = [...race.cars].sort((a, b) => {
+    if (a.dnf && b.dnf) return b.progress - a.progress;
+    if (a.dnf) return 1;
+    if (b.dnf) return -1;
     if (a.finished && b.finished) return a.finishTime - b.finishTime;
     if (a.finished) return -1;
     if (b.finished) return 1;
     return b.progress - a.progress;
   });
 
-  document.getElementById('raceLap').textContent = Math.min(race.gp.laps, Math.max(1, Math.floor(sorted[0].progress) + 1));
+  const currentLap = Math.min(race.gp.laps, Math.max(1, Math.floor(sorted[0].progress) + 1));
+  document.getElementById('raceLap').textContent = currentLap;
   drawRaceTrack(sorted);
   renderTimingTower(sorted);
 
-  // Smooth telemetry number updates without replacing Pit Wall buttons
   if (now - lastPitUiSync > 250) {
     lastPitUiSync = now;
     updatePitWallTelemetry();
+    renderWeatherForecastBar(currentLap);
   }
 
   if (race.cars.filter(c => c.isPlayer).every(c => c.finished)) {
@@ -786,6 +1545,21 @@ function raceLoop(now) {
     finishSeasonRace(sorted);
     return;
   }
+
+  // Launch Pit Crew Timing Minigame when player enters pit lane
+  if (pitMinigameCar) {
+    openPitStopMinigame(pitMinigameCar, pitMinigameDur);
+    return;
+  }
+
+  // Trigger interactive Broadcast Events (Weather / Safety Car / VSC / DRS / Overheat / Debris / Team Orders)
+  race.eventCooldown -= dt;
+  if (race.eventCooldown <= 0 && currentLap >= 2 && currentLap < race.gp.laps) {
+    race.eventCooldown = 8.5 + Math.random() * 5.5;
+    triggerDynamicRaceEvent(sorted, currentLap);
+    if (race.paused) return;
+  }
+
   raceAnimId = requestAnimationFrame(raceLoop);
 }
 
@@ -866,8 +1640,8 @@ function drawRaceTrack() {
   ctx.fillRect(0, 5.5 * dpr, 3.5 * dpr, 5.5 * dpr);
   ctx.restore();
 
-  // Draw 20 Cars (Rivals first, Player cars on top)
-  const drawOrder = [...race.cars].sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
+  // Draw Active Cars (skipping DNF)
+  const drawOrder = [...race.cars].filter(c => !c.dnf).sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
   drawOrder.forEach(car => {
     const [cx, cy] = getSplinePt(pts, Math.max(0, car.progress));
     const x = padX + cx * iw;
@@ -925,15 +1699,15 @@ function renderTimingTower(sorted) {
   };
 
   document.getElementById('raceTimingTower').innerHTML = sorted.map((c, idx) => {
-    const gap = idx === 0 ? 'LEADER' : `+${((leaderP - c.progress) * 9.2).toFixed(1)}s`;
+    const gap = c.dnf ? 'OUT' : idx === 0 ? 'LEADER' : `+${((leaderP - c.progress) * 9.2).toFixed(1)}s`;
     return `
       <div class="num"
-           style="display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:7px;font-size:11.5px;${c.isPlayer ? 'background:rgba(212,175,55,0.22);border:1px solid rgba(212,175,55,0.55);font-weight:800' : 'background:rgba(255,255,255,0.035)'}">
+           style="display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:4px;font-size:11.5px;${c.dnf ? 'opacity:0.45;' : ''}${c.isPlayer ? 'background:rgba(212,175,55,0.22);border:1px solid rgba(212,175,55,0.55);font-weight:800' : 'background:rgba(255,255,255,0.035)'}">
         <div style="display:flex;align-items:center;gap:7px;min-width:0">
-          <span style="width:18px;text-align:right;color:${idx < 3 ? '#f5d77f' : '#94a3b8'}">${idx + 1}</span>
-          <span style="width:3px;height:14px;border-radius:99px;background:${c.color}"></span>
+          <span style="width:18px;text-align:right;color:${idx < 3 && !c.dnf ? '#f5d77f' : '#94a3b8'}">${c.dnf ? '—' : idx + 1}</span>
+          <span style="width:3px;height:14px;background:${c.color}"></span>
           <span style="color:#fff">${c.code}</span>
-          ${c.inPitTimer > 0 ? `<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:#e10600;color:#fff">PIT</span>` : ''}
+          ${c.dnf ? `<span style="font-size:9px;padding:1px 5px;background:#7f1d1d;color:#fecaca;font-weight:800">DNF</span>` : c.inPitTimer > 0 ? `<span style="font-size:9px;padding:1px 5px;background:#e10600;color:#fff;font-weight:800">PIT</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:10.5px;color:#cbd5e1">${gap}</span>
@@ -946,11 +1720,11 @@ function renderTimingTower(sorted) {
 
 function finishSeasonRace(sorted) {
   let flDriver = sorted[0];
-  sorted.forEach(c => { if (c.bestLap < flDriver.bestLap) flDriver = c; });
+  sorted.forEach(c => { if (!c.dnf && c.bestLap < flDriver.bestLap) flDriver = c; });
 
   sorted.forEach((c, idx) => {
-    let pts = FIA_POINTS[idx] || 0;
-    if (idx < 10 && c.uid === flDriver.uid) pts += 1;
+    let pts = c.dnf ? 0 : (FIA_POINTS[idx] || 0);
+    if (!c.dnf && idx < 10 && c.uid === flDriver.uid) pts += 1;
     state.seasonData.wdc[c.wdcKey] = (state.seasonData.wdc[c.wdcKey] || 0) + pts;
     state.seasonData.wcc[c.teamId] = (state.seasonData.wcc[c.teamId] || 0) + pts;
   });
