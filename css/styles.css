@@ -2234,27 +2234,39 @@ button.gt-hud-stat:hover {
 
 
 /* ==========================================================================
-   CLEAN GT7 NOW PLAYING, UNIFORM 5-COL SHOP, VIBRANT LIVE EVENT TAB & GT CAFÉ
+   GT7 SONG-CHANGE NOTICE, UNIFORM PACK GRID & FULL-SCREEN LIVE EVENT THEMES
    ========================================================================== */
 
-/* Subtle GT7 Corner Now Playing Readout */
+/* GT7 Corner Now Playing Notice — ONLY visible briefly on song change */
 .gt-now-playing {
   position: fixed;
-  top: 60px;
+  top: 62px;
   right: 22px;
-  z-index: 65;
+  z-index: 85;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 4px;
+  background: rgba(14, 16, 21, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.72);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  color: #f8fafc;
   pointer-events: none;
   letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.35s var(--ease-gt), transform 0.35s var(--ease-gt);
 }
 
-.gt-np-note { font-size: 12px; opacity: 0.85; }
+.gt-now-playing.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.gt-np-note { font-size: 12px; color: #ffdb00; }
 .gt-np-sep  { opacity: 0.45; }
 
 /* Brand Central Shop Tabs */
@@ -2277,7 +2289,7 @@ button.gt-hud-stat:hover {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink-secondary);
-  transition: all 0.16s ease;
+  transition: all 0.18s ease;
 }
 
 .shop-tab:hover { color: var(--ink-primary); }
@@ -2296,7 +2308,7 @@ button.gt-hud-stat:hover {
   animation: liveBlink 1.5s ease-in-out infinite;
 }
 
-/* Uniform 5-Column Aligned Pack Grid */
+/* Uniform 5-Column Aligned Pack Grid — Exact Identical Heights & Centered Pouches */
 .gt-packs-grid-5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2317,135 +2329,445 @@ button.gt-hud-stat:hover {
 }
 
 .gt-packs-grid-5 .gt-pack-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
   padding: 14px 14px 16px;
 }
 
+.gt-packs-grid-5 .gt-pack-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  height: 18px;
+}
+
 .gt-packs-grid-5 .gt-pack-pedestal {
-  height: 224px;
-  min-height: 224px;
-  padding: 14px 8px 10px;
+  height: 232px;
+  min-height: 232px;
+  padding: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .gt-packs-grid-5 .foil-pouch-stage {
   width: 132px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gt-packs-grid-5 .foil-pouch-3d {
+  width: 132px;
+  height: 190px;
+  margin: 0 auto;
 }
 
 .gt-packs-grid-5 .foil-pouch-img {
-  height: 174px;
-  width: auto;
+  width: 132px;
+  height: 190px;
+  display: block;
   margin: 0 auto;
-  object-fit: contain;
+  object-fit: fill;
+}
+
+.gt-packs-grid-5 .foil-pouch-label {
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+}
+
+.gt-packs-grid-5 .gt-pack-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gt-packs-grid-5 .gt-pack-desc {
-  min-height: 54px;
-}
-
-/* Vibrant Single-Pack Themed Live Event Showcase */
-.evt-showcase {
-  position: relative;
-  border-radius: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin: 6px 0 0;
+  line-height: 1.42;
+  height: 52px;
   overflow: hidden;
-  background: #111318;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34);
-  min-height: 520px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 28px;
-  padding: 36px 40px;
 }
 
-@media (max-width: 920px) {
-  .evt-showcase {
+.gt-packs-grid-5 .gt-pack-odds {
+  margin: 12px 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-light);
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+/* ==================== FULL-SCREEN ALIVE EVENT PAGE MODE ==================== */
+#view-packs.is-event-mode .gt-scapes-bg.gt-scapes-light img {
+  filter: saturate(1.18) contrast(1.06) brightness(0.76);
+  transform: scale(1.03);
+  animation: evtBgDrift 22s ease-in-out infinite alternate;
+}
+
+#view-packs.is-event-mode .gt-scapes-bg.gt-scapes-light::after {
+  background: radial-gradient(ellipse 75% 75% at 30% 45%, rgba(6, 8, 14, 0.25) 0%, rgba(6, 8, 14, 0.78) 100%);
+}
+
+@keyframes evtBgDrift {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1.4%, -0.8%, 0); }
+}
+
+#view-packs.is-event-mode .gt-header-row {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+#view-packs.is-event-mode .gt-eyebrow {
+  color: var(--evt-accent, #f5d77f);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+#view-packs.is-event-mode .gt-page-title {
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+#view-packs.is-event-mode .shop-tab-bar {
+  background: rgba(12, 14, 20, 0.68);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+#view-packs.is-event-mode .shop-tab {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+#view-packs.is-event-mode .shop-tab:hover { color: #ffffff; }
+
+#view-packs.is-event-mode .shop-tab.active {
+  background: var(--evt-accent, #e10600);
+  color: #ffffff;
+  box-shadow: 0 4px 18px var(--evt-glow, rgba(225, 6, 0, 0.45));
+}
+
+#view-packs.is-event-mode #btnDailyBonus {
+  background: rgba(14, 16, 22, 0.68);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(10px);
+}
+
+#view-packs.is-event-mode #btnDailyBonus:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Per-Event Full-Screen Ambient Aura & Weather/Light Effects */
+.evt-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  overflow: hidden;
+}
+
+#view-packs.is-event-mode .evt-ambient-layer {
+  opacity: 1;
+}
+
+#view-packs[data-event-id="icons_festival"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 48vw at 26% 22%, rgba(212, 175, 55, 0.26), transparent 70%),
+    radial-gradient(circle 36vw at 78% 72%, rgba(245, 215, 127, 0.18), transparent 65%);
+  animation: evtAuraPulse 6s ease-in-out infinite alternate;
+}
+
+#view-packs[data-event-id="fiesta_espanola"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 52vw at 20% 24%, rgba(250, 204, 21, 0.24), transparent 68%),
+    radial-gradient(circle 48vw at 80% 70%, rgba(220, 38, 38, 0.26), transparent 70%);
+  animation: evtAuraPulse 5.5s ease-in-out infinite alternate;
+}
+
+#view-packs[data-event-id="british_heritage"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 50vw at 28% 20%, rgba(186, 230, 253, 0.22), transparent 66%),
+    radial-gradient(circle 45vw at 76% 78%, rgba(21, 128, 61, 0.24), transparent 70%);
+  animation: evtAuraPulse 7s ease-in-out infinite alternate;
+}
+
+#view-packs[data-event-id="tifosi_rosso"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 55vw at 25% 32%, rgba(225, 6, 0, 0.28), transparent 70%),
+    radial-gradient(circle 40vw at 78% 20%, rgba(251, 191, 36, 0.16), transparent 68%);
+  animation: evtAuraPulse 5s ease-in-out infinite alternate;
+}
+
+#view-packs[data-event-id="rain_masters"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 48vw at 75% 22%, rgba(56, 189, 248, 0.26), transparent 68%),
+    repeating-linear-gradient(108deg, transparent 0px, transparent 32px, rgba(186, 230, 253, 0.08) 33px, transparent 34px);
+  animation: evtRainSlide 1.1s linear infinite;
+}
+
+#view-packs[data-event-id="nextgen_academy"] .evt-ambient-layer {
+  background:
+    radial-gradient(circle 46vw at 25% 25%, rgba(0, 114, 245, 0.28), transparent 68%),
+    linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.09) 50%, transparent 100%);
+  background-size: 100% 100%, 100% 220%;
+  animation: evtScanSweep 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes evtAuraPulse {
+  0%   { opacity: 0.72; transform: scale(1); }
+  100% { opacity: 1;    transform: scale(1.04); }
+}
+
+@keyframes evtRainSlide {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 0, -34px 68px; }
+}
+
+@keyframes evtScanSweep {
+  from { background-position: 0 0, 0% 0%; }
+  to   { background-position: 0 0, 0% 100%; }
+}
+
+/* Open Live Event Stage (No boxy container — breathes right over the full-screen canvas) */
+.evt-stage-open {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 38px;
+  padding: 20px 0 32px;
+  min-height: calc(100vh - 205px);
+}
+
+@media (max-width: 960px) {
+  .evt-stage-open {
     grid-template-columns: 1fr;
-    padding: 26px 22px;
+    gap: 24px;
   }
 }
 
-.evt-showcase-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
-  transform: scale(1.03);
-  animation: scapesBreath 26s ease-in-out infinite alternate;
-  pointer-events: none;
+.evt-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.evt-showcase-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, rgba(10, 12, 18, 0.88) 0%, rgba(10, 12, 18, 0.56) 55%, rgba(10, 12, 18, 0.82) 100%);
-  pointer-events: none;
+.evt-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 3px;
+  background: var(--evt-accent, #d4af37);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px var(--evt-glow, rgba(212, 175, 55, 0.45));
 }
 
-.evt-showcase-left, .evt-showcase-right {
-  position: relative;
-  z-index: 2;
+.evt-timer-chip {
+  padding: 4px 12px;
+  border-radius: 3px;
+  background: rgba(10, 12, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  color: #ffdb00;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.evt-bonus-chip {
+  padding: 4px 12px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .evt-hero-title {
-  font-size: clamp(32px, 4.4vw, 54px);
-  line-height: 1.04;
-  margin: 10px 0 8px;
-  color: #ffffff;
-  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.55);
+  font-size: clamp(42px, 5.6vw, 76px);
+  line-height: 0.98;
+  margin: 16px 0 12px;
+  letter-spacing: 0.01em;
+  background: linear-gradient(135deg, #ffffff 18%, var(--evt-title-tint, #f5d77f) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 26px var(--evt-glow, rgba(212, 175, 55, 0.35)));
+  animation: evtTitleFloat 0.65s var(--ease-gt) both;
+}
+
+@keyframes evtTitleFloat {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.evt-subtitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  margin-bottom: 10px;
+}
+
+.evt-desc {
+  font-size: 14px;
+  color: rgba(241, 245, 249, 0.88);
+  max-width: 560px;
+  line-height: 1.6;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 .evt-pool-strip {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .evt-pool-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 11px 4px 4px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
-  font-size: 11.5px;
-  color: #f8fafc;
+  background: rgba(12, 14, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: #ffffff;
+  transition: transform 0.18s var(--ease-gt), border-color 0.18s ease;
+}
+
+.evt-pool-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--evt-accent, #f5d77f);
 }
 
 .evt-pool-chip img {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   object-fit: cover;
   object-position: center 15%;
 }
 
+/* Custom Themed Event Pack Showcase Card */
 .evt-pack-box {
-  background: rgba(255, 255, 255, 0.96);
-  color: var(--ink-primary);
-  border-radius: 6px;
-  padding: 20px 22px;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  background: rgba(13, 16, 23, 0.82);
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 22px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-top: 4px solid var(--evt-accent, #d4af37);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), 0 0 42px var(--evt-glow, rgba(212, 175, 55, 0.22));
+  animation: evtTitleFloat 0.65s var(--ease-gt) 0.08s both;
+}
+
+.evt-pack-box .ikea-art-code { color: rgba(255, 255, 255, 0.56); }
+
+.evt-pack-box .evt-pack-pedestal {
+  height: 260px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(255, 255, 255, 0.12) 0%, rgba(8, 10, 15, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
 }
 
 .evt-pack-box .foil-pouch-stage {
-  width: 162px;
+  width: 154px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.evt-pack-box .foil-pouch-3d {
+  width: 154px;
+  height: 222px;
+  margin: 0 auto;
 }
 
 .evt-pack-box .foil-pouch-img {
-  height: 215px;
-  width: auto;
+  width: 154px;
+  height: 222px;
+  display: block;
   margin: 0 auto;
-  object-fit: contain;
+  object-fit: fill;
 }
 
-/* GT Café Visual Collector Level Gift Cards */
+.evt-pack-box .foil-pouch-label {
+  left: 11%;
+  right: 11%;
+  bottom: 10%;
+}
+
+.evt-pack-box .gt-pack-odds {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.evt-pack-box .gt-odds-row {
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.evt-pack-box .gt-odds-row b {
+  color: #ffffff;
+}
+
+.evt-buy-btn {
+  width: 100%;
+  height: 44px;
+  font-size: 14.5px;
+  background: var(--evt-accent, #e10600);
+  color: #ffffff;
+  box-shadow: 0 10px 26px var(--evt-glow, rgba(225, 6, 0, 0.35));
+}
+
+.evt-buy-btn:disabled {
+  opacity: 0.56;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+}
+
+.evt-buy-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* GT Café Visual Collector Level Gift Cards (20 Levels) */
 .cafe-gifts-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2575,3 +2897,4 @@ button.gt-hud-stat:hover {
   text-align: center;
   font-size: 12px;
 }
+

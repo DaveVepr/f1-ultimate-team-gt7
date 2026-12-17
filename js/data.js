@@ -527,18 +527,28 @@ const EVOLUTIONS = [
   }
 ];
 
-/* ==================== GT CAFÉ COLLECTOR LEVEL GIFTS ==================== */
+/* ==================== GT CAFÉ COLLECTOR LEVEL GIFTS (20 LEVELS) ==================== */
 const CAFE_LEVEL_REWARDS = [
-  { level: 2,  title: 'Uvítací grant',          label: '3 500 Cr.',             type: 'credits', amount: 3500 },
-  { level: 3,  title: 'Skauting balíček',       label: 'Challenger Pack',       type: 'pack',    packId: 'bronze' },
-  { level: 4,  title: 'Klubový příspěvek',      label: '6 000 Cr.',             type: 'credits', amount: 6000 },
-  { level: 5,  title: 'Stříbrná edice',         label: 'Grand Prix Silver',     type: 'pack',    packId: 'silver' },
-  { level: 6,  title: 'Výběr šéfinženýra',      label: '83+ Player Pick (1/3)', type: 'pick',    minOvr: 83 },
-  { level: 7,  title: 'Sponzorská prémie',      label: '10 000 Cr.',            type: 'credits', amount: 10000 },
-  { level: 8,  title: 'Zlatý výběr Paddocku',   label: 'Paddock Gold Rare',     type: 'pack',    packId: 'gold' },
-  { level: 9,  title: 'Mistrovský grant FIA',   label: '16 000 Cr.',            type: 'credits', amount: 16000 },
-  { level: 10, title: 'Elitní skauting',        label: '86+ Player Pick (1/3)', type: 'pick',    minOvr: 86 },
-  { level: 11, title: 'Dar kurátora GT Café',   label: 'Motorsport HERO Pack',  type: 'pack',    packId: 'hero' }
+  { level: 2,  title: 'Uvítací grant',          label: '3 500 Cr.',               type: 'credits', amount: 3500 },
+  { level: 3,  title: 'Skauting balíček',       label: 'Challenger Pack',         type: 'pack',    packId: 'bronze' },
+  { level: 4,  title: 'Klubový příspěvek',      label: '5 500 Cr.',               type: 'credits', amount: 5500 },
+  { level: 5,  title: 'Stříbrná edice',         label: 'Grand Prix Silver',       type: 'pack',    packId: 'silver' },
+  { level: 6,  title: 'Výběr šéfinženýra',      label: '83+ Player Pick (1/3)',   type: 'pick',    minOvr: 83 },
+  { level: 7,  title: 'Sponzorská prémie',      label: '8 500 Cr.',               type: 'credits', amount: 8500 },
+  { level: 8,  title: 'Zlatý výběr Paddocku',   label: 'Paddock Gold Rare',       type: 'pack',    packId: 'gold' },
+  { level: 9,  title: 'Mistrovský grant FIA',   label: '12 000 Cr.',              type: 'credits', amount: 12000 },
+  { level: 10, title: 'Elitní skauting',        label: '85+ Player Pick (1/3)',   type: 'pick',    minOvr: 85 },
+  { level: 11, title: 'Vývojový rozpočet',      label: '15 000 Cr.',              type: 'credits', amount: 15000 },
+  { level: 12, title: 'Edice šampionů',         label: 'Paddock Gold Rare',       type: 'pack',    packId: 'gold' },
+  { level: 13, title: 'Hvězdný výběr',          label: '87+ Player Pick (1/3)',   type: 'pick',    minOvr: 87 },
+  { level: 14, title: 'Prémie Scuderie',        label: '20 000 Cr.',              type: 'credits', amount: 20000 },
+  { level: 15, title: 'Dar kurátora GT Café',   label: 'Motorsport HERO Pack',    type: 'pack',    packId: 'hero' },
+  { level: 16, title: 'Rozpočet továrního týmu',label: '25 000 Cr.',              type: 'credits', amount: 25000 },
+  { level: 17, title: 'Výběr mistrů světa',     label: '88+ Player Pick (1/3)',   type: 'pick',    minOvr: 88 },
+  { level: 18, title: 'Kultovní edice',         label: 'Motorsport HERO Pack',    type: 'pack',    packId: 'hero' },
+  { level: 19, title: 'Zlatá rezerva FIA',      label: '35 000 Cr.',              type: 'credits', amount: 35000 },
+  { level: 20, title: 'Královský výběr legend', label: '90+ Player Pick (1/3)',   type: 'pick',    minOvr: 90 },
+  { level: 21, title: 'Poklad Síně slávy',      label: 'GT7 Golden Vault ICON',   type: 'pack',    packId: 'icon' }
 ];
 
 /* ==================== PERSISTENT STATE WITH FULL DUPLICATE INVENTORY ==================== */

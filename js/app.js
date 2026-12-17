@@ -238,7 +238,30 @@ function renderLiveEventStage() {
   const bought = getPromoBoughtCount(windowIdx, pack.id);
   const left = Math.max(0, pack.limit - bought);
   const canBuy = state.godMode || (left > 0 && state.credits >= pack.price);
-  const bgUrl = (typeof EVENT_BG_ART !== 'undefined' && EVENT_BG_ART[event.artKey]) ? EVENT_BG_ART[event.artKey] : './assets/images/brand-central.jpg';
+
+  const glowMap = {
+    icons_festival:   'rgba(212, 175, 55, 0.48)',
+    fiesta_espanola:  'rgba(220, 38, 38, 0.48)',
+    british_heritage: 'rgba(21, 128, 61, 0.48)',
+    tifosi_rosso:     'rgba(225, 6, 0, 0.52)',
+    rain_masters:     'rgba(2, 132, 199, 0.48)',
+    nextgen_academy:  'rgba(0, 88, 163, 0.50)'
+  };
+  const tintMap = {
+    icons_festival:   '#f5d77f',
+    fiesta_espanola:  '#fbbf24',
+    british_heritage: '#86efac',
+    tifosi_rosso:     '#ff7b75',
+    rain_masters:     '#7dd3fc',
+    nextgen_academy:  '#93c5fd'
+  };
+  const viewPacks = document.getElementById('view-packs');
+  if (viewPacks) {
+    viewPacks.dataset.eventId = event.id;
+    viewPacks.style.setProperty('--evt-accent', event.accent);
+    viewPacks.style.setProperty('--evt-glow', glowMap[event.id] || 'rgba(212,175,55,0.45)');
+    viewPacks.style.setProperty('--evt-title-tint', tintMap[event.id] || '#f5d77f');
+  }
 
   const poolDrivers = DRIVERS.filter(event.poolFilter).sort((a, b) => b.ovr - a.ovr);
   const topPreview = poolDrivers.slice(0, 8);
@@ -248,24 +271,19 @@ function renderLiveEventStage() {
     .join('');
 
   stage.innerHTML = `
-    <div class="evt-showcase" style="--evt-accent:${event.accent}">
-      <img src="${bgUrl}" alt="${event.name}" class="evt-showcase-bg" />
-      <div class="evt-showcase-scrim"></div>
-
-      <div class="evt-showcase-left">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="ikea-live-badge" style="background:${event.accent};color:#ffffff">${event.code} · LIVE EVENT</span>
-          <span class="num" style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:3px;background:rgba(255,255,255,0.12);color:#ffdb00">
-            ${isForced ? 'GOD MODE' : `Zbývá ${formatCountdown(remainingSec)}`}
-          </span>
-          <span style="font-size:12px;color:rgba(255,255,255,0.8)">Bonus v závodech: <b>${event.bonusText}</b></span>
+    <div class="evt-stage-open">
+      <div>
+        <div class="evt-badge-row">
+          <span class="evt-live-chip">${event.code} · LIVE EVENT</span>
+          <span class="evt-timer-chip num">${isForced ? 'GOD MODE' : `Zbývá ${formatCountdown(remainingSec)}`}</span>
+          <span class="evt-bonus-chip">Bonus v závodech: ${event.bonusText}</span>
         </div>
 
         <h2 class="evt-hero-title" style="font-family:${event.titleFont}">${event.name}</h2>
-        <div style="font-size:13.5px;color:rgba(255,255,255,0.78);margin-bottom:14px">${event.subtitle}</div>
-        <p style="font-size:13.5px;color:rgba(255,255,255,0.86);max-width:540px;line-height:1.55;margin:0">${event.poolDesc}</p>
+        <div class="evt-subtitle">${event.subtitle}</div>
+        <p class="evt-desc">${event.poolDesc}</p>
 
-        <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.58)">
+        <div style="margin-top:22px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.68)">
           Pool jezdců v tomto eventu (${poolDrivers.length} pilotů)
         </div>
         <div class="evt-pool-strip">
@@ -274,31 +292,30 @@ function renderLiveEventStage() {
               <img src="${getDriverLocalPhoto(d.id)}" alt="${d.name}" onerror="this.style.display='none'" />
               ${renderFlagSVG(d.nat, 14, 9)}
               <span>${d.name}</span>
-              <b class="num" style="color:${event.accent === '#15803d' ? '#86efac' : '#f5d77f'}">${d.ovr}</b>
+              <b class="num" style="color:${tintMap[event.id] || '#f5d77f'}">${d.ovr}</b>
             </div>
           `).join('')}
-          ${poolDrivers.length > 8 ? `<div class="evt-pool-chip" style="padding:4px 12px;opacity:0.78">+${poolDrivers.length - 8} dalších</div>` : ''}
+          ${poolDrivers.length > 8 ? `<div class="evt-pool-chip" style="padding:4px 12px;opacity:0.82">+${poolDrivers.length - 8} dalších</div>` : ''}
         </div>
       </div>
 
-      <div class="evt-showcase-right">
+      <div>
         <div class="evt-pack-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <span class="ikea-art-code">${pack.artCode}</span>
             <span class="ikea-price-tag">${state.godMode ? 'Neomezeně' : `Zbývá ${left}/${pack.limit}`}</span>
           </div>
 
-          <div class="gt-pack-pedestal" onclick="${canBuy ? 'buyEventPack()' : ''}" style="min-height:230px;margin-bottom:12px;cursor:${canBuy ? 'pointer' : 'default'}">
+          <div class="evt-pack-pedestal" onclick="${canBuy ? 'buyEventPack()' : ''}" style="cursor:${canBuy ? 'pointer' : 'default'}">
             ${renderFoilPackGraphic({ ...pack, artKey: event.artKey, isEventPack: true, accent: event.accent }, false)}
           </div>
 
-          <h3 style="font-size:18px;font-weight:700;margin:0;color:var(--ink-primary)">${pack.name}</h3>
-          <p style="font-size:12.5px;color:var(--ink-secondary);margin:4px 0 0;line-height:1.45">${pack.desc}</p>
+          <h3 style="font-size:19px;font-weight:700;margin:0;color:#ffffff">${pack.name}</h3>
+          <p style="font-size:12.5px;color:rgba(226,232,240,0.82);margin:5px 0 0;line-height:1.45">${pack.desc}</p>
 
           <div class="gt-pack-odds">${ratesHtml}</div>
 
-          <button onclick="buyEventPack()" ${!canBuy ? 'disabled' : ''}
-                  class="gt-btn ${canBuy ? 'gt-btn-crimson' : 'gt-btn-light-outline'} num" style="width:100%;height:42px;font-size:14px">
+          <button onclick="buyEventPack()" ${!canBuy ? 'disabled' : ''} class="gt-btn evt-buy-btn num">
             ${!state.godMode && left === 0 ? 'Vyprodáno v tomto okně' : `${pack.price.toLocaleString('cs-CZ')} Cr.`}
           </button>
         </div>
@@ -323,8 +340,15 @@ function renderPackStore() {
     if (cnt) cnt.textContent = state.freePacks;
   }
 
-  // Tab states & dynamic background
+  // Tab states & full-screen dynamic background
   const isEvt = activeShopTab === 'event';
+  const viewPacks = document.getElementById('view-packs');
+  if (viewPacks) {
+    viewPacks.classList.toggle('is-event-mode', isEvt);
+    if (!isEvt) {
+      delete viewPacks.dataset.eventId;
+    }
+  }
   document.getElementById('packsTabCatalog')?.classList.toggle('hidden', isEvt);
   document.getElementById('packsTabEvent')?.classList.toggle('hidden', !isEvt);
   document.getElementById('tabShopCatalog')?.classList.toggle('active', !isEvt);
@@ -358,8 +382,8 @@ function renderPackStore() {
 
     return `
       <div class="gt-pack-card stagger-in" style="--i:${idx}">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div class="gt-pack-top-meta">
             <span class="ikea-art-code">ART. 2026.0${idx + 1}</span>
             <span class="num" style="font-size:11px;font-weight:600;color:var(--ink-secondary)">${p.count}× karta</span>
           </div>
@@ -368,8 +392,8 @@ function renderPackStore() {
             ${renderFoilPackGraphic(p, false)}
           </div>
 
-          <h3 style="font-size:15.5px;font-weight:700;margin:0;color:var(--ink-primary);letter-spacing:-0.01em">${p.name}</h3>
-          <p class="gt-pack-desc" style="font-size:12px;color:var(--ink-secondary);margin:4px 0 0;line-height:1.42">${p.desc}</p>
+          <h3 class="gt-pack-title">${p.name}</h3>
+          <p class="gt-pack-desc">${p.desc}</p>
 
           <div class="gt-pack-odds">${ratesHtml}</div>
         </div>

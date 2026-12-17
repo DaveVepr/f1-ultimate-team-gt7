@@ -171,6 +171,26 @@ const MusicPlayer = {
     if (typeof showToast === 'function') showToast(`Hudba nahrána: ${cleanName}`);
   },
 
+  nowPlayingTimer: null,
+  lastAnnouncedKey: '',
+
+  showNowPlayingNotice(track) {
+    const corner = document.getElementById('gtNowPlayingCorner');
+    if (!corner || !track) return;
+    const key = `${track.id}_${track.title}`;
+    if (this.lastAnnouncedKey === key && corner.classList.contains('visible')) return;
+    this.lastAnnouncedKey = key;
+    const lbl = document.getElementById('hudTrackTitle');
+    const art = document.getElementById('hudTrackArtist');
+    if (lbl) lbl.textContent = track.title;
+    if (art) art.textContent = track.artist.replace(/\s*\(CC-BY\)/i, '');
+    corner.classList.add('visible');
+    clearTimeout(this.nowPlayingTimer);
+    this.nowPlayingTimer = setTimeout(() => {
+      corner.classList.remove('visible');
+    }, 3800);
+  },
+
   syncUI() {
     const t = this.tracks[this.currentIndex] || this.tracks[0];
     const playing = this.audio && !this.audio.paused;
@@ -181,6 +201,9 @@ const MusicPlayer = {
     if (eq) eq.classList.toggle('playing', !!playing);
     if (lbl && t) lbl.textContent = t.title;
     if (art && t) art.textContent = t.artist.replace(/\s*\(CC-BY\)/i, '');
+    if (playing && t && `${t.id}_${t.title}` !== this.lastAnnouncedKey) {
+      this.showNowPlayingNotice(t);
+    }
     if (btn) btn.innerHTML = playing
       ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
       : `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
