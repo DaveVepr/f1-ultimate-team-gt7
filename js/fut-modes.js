@@ -715,11 +715,11 @@ function claimCafeLevelReward(levelNum) {
     state.credits += item.amount;
     SoundFX.coin();
     saveState();
-    showToast(`GT Café · Dárek za Úroveň ${item.level}: +${item.amount.toLocaleString('cs-CZ')} Cr.`);
+    showToast(`Paddock Café · Dárek za Úroveň ${item.level}: +${item.amount.toLocaleString('cs-CZ')} Cr.`);
   } else if (item.type === 'pack') {
     const basePack = PACKS.find(p => p.id === item.packId) || PACKS[0];
     openCustomRewardPack({ ...basePack, img: basePack.id, minRarity: basePack.id === 'hero' ? 'HERO' : basePack.id === 'gold' ? 'GOLD_RARE' : 'SILVER' }, 0);
   } else if (item.type === 'pick') {
-    openGenericPlayerPick(`GT Café · Úroveň ${item.level}`, item.minOvr || 83);
+    openGenericPlayerPick(`Paddock Café · Úroveň ${item.level}`, item.minOvr || 83);
   }
 }

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   F1 ULTIMATE TEAM — GT7 MASTERPIECE EDITION
-   5. Interactive 20-Car FIA Formula 1 Grand Prix Simulator
-      (High-DPR Spline Circuit, 5 Red Start Lights, Dual Pit Wall, Rain & SC)
+   F1 ULTIMATE TEAM — PADDOCK EDITION
+   5. Pre-Race Cinematic Circuit Cutscene, Strategy Briefing &
+      Interactive 20-Car FIA Formula 1 Grand Prix Simulator
    ========================================================================== */
 
 let race = null;
@@ -9,13 +9,220 @@ let raceAnimId = null;
 let lastPitUiSync = 0;
 const FIA_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
+let preRaceStrategy = [
+  { startTyre: 'S', plannedPitLap: 4, pitCompound: 'M' },
+  { startTyre: 'M', plannedPitLap: 6, pitCompound: 'S' }
+];
+
 function getSetupMatch(gp) {
   const aeroDiff = Math.abs(state.setup.aero - gp.idealAero);
   const suspDiff = Math.abs(state.setup.susp - gp.idealSusp);
   return Math.max(40, 100 - (aeroDiff + suspDiff) * 5);
 }
 
-function startSeasonRace() {
+/* ==================== PRE-RACE TRACK INTRO CUTSCENE & STRATEGY ==================== */
+function openPreRaceCutscene() {
+  const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
+  if (!gp) return;
+  const maxPitLap = Math.max(2, gp.laps - 1);
+  preRaceStrategy = [
+    { startTyre: gp.rainChance >= 0.6 ? 'M' : 'S', plannedPitLap: Math.min(maxPitLap, Math.max(2, Math.floor(gp.laps * 0.45))), pitCompound: 'M' },
+    { startTyre: 'M', plannedPitLap: Math.min(maxPitLap, Math.max(3, Math.ceil(gp.laps * 0.6))), pitCompound: 'S' }
+  ];
+  SoundFX.heroFanfare();
+  renderPreRaceCutscene(gp, true);
+}
+
+function setCutsceneStartTyre(slot, cp) {
+  if (!preRaceStrategy[slot]) return;
+  preRaceStrategy[slot].startTyre = cp;
+  SoundFX.click();
+  const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
+  renderPreRaceCutscene(gp, false);
+}
+
+function setCutscenePitLap(slot, lap) {
+  if (!preRaceStrategy[slot]) return;
+  preRaceStrategy[slot].plannedPitLap = lap;
+  SoundFX.click();
+  const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
+  renderPreRaceCutscene(gp, false);
+}
+
+function setCutscenePitComp(slot, cp) {
+  if (!preRaceStrategy[slot]) return;
+  preRaceStrategy[slot].pitCompound = cp;
+  SoundFX.click();
+  const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
+  renderPreRaceCutscene(gp, false);
+}
+
+function closePreRaceCutscene() {
+  const ov = document.getElementById('preRaceCutsceneOverlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+function launchFromCutscene() {
+  closePreRaceCutscene();
+  startSeasonRace(preRaceStrategy);
+}
+
+function renderPreRaceCutscene(gp, animateIntro = false) {
+  const ov = document.getElementById('preRaceCutsceneOverlay');
+  if (!ov || !gp) return;
+  const sq = calculateSquad();
+  const drivers = [sq.d1, sq.d2];
+  const diff = (typeof DIFFICULTIES !== 'undefined' && DIFFICULTIES[state.difficulty]) || { name: 'Pro', rewardMult: 1.25 };
+  const trackPath = getSmoothCircuitSvgPath(gp.pts, 400, 220, 24, 180);
+  const [sfX, sfY] = getCatmullPt(gp.pts, 0);
+  const sfSvgX = (24 + sfX * (400 - 48)).toFixed(1);
+  const sfSvgY = (24 + sfY * (220 - 48)).toFixed(1);
+
+  const compMeta = {
+    S: { name: 'Soft', color: '#e10600', text: '#fff' },
+    M: { name: 'Medium', color: '#eab308', text: '#090c12' },
+    H: { name: 'Hard', color: '#f8fafc', text: '#090c12' },
+    I: { name: 'Inter', color: '#10b981', text: '#090c12' },
+    W: { name: 'Wet', color: '#38bdf8', text: '#090c12' }
+  };
+
+  const lapOptions = [];
+  for (let l = 2; l <= gp.laps - 1; l++) lapOptions.push(l);
+
+  ov.classList.remove('hidden');
+  ov.innerHTML = `
+    <div class="cutscene-bg-wrap">
+      <img src="${getTrackBgPhoto(gp.id)}" alt="${gp.track}" class="cutscene-bg-img ${animateIntro ? 'ken-burns-in' : ''}" />
+      <div class="cutscene-scrim"></div>
+      <div class="cutscene-cinema-bar top"></div>
+      <div class="cutscene-cinema-bar bottom"></div>
+    </div>
+
+    <div class="cutscene-content ${animateIntro ? 'cutscene-reveal' : ''}">
+      <!-- Top Cinema Header -->
+      <div class="cutscene-top-row">
+        <div class="cutscene-crest-group">
+          ${renderCircuitLogoSVG(gp, 88)}
+          <div>
+            <div class="cutscene-kicker">
+              ${renderFlagSVG(gp.nat, 22, 14)}
+              <span>KOLO ${Math.min(10, state.seasonData.round + 1)} / 10 · ${gp.location} · ${diff.name.toUpperCase()}</span>
+            </div>
+            <h2 class="cutscene-title">${gp.name}</h2>
+            <div class="cutscene-subtitle">${gp.track} · ${gp.type}</div>
+          </div>
+        </div>
+
+        <button onclick="closePreRaceCutscene()" class="gt-btn gt-btn-dark-ghost" style="height:36px;padding:0 14px;font-size:12.5px">
+          ← Zpět do kalendáře
+        </button>
+      </div>
+
+      <!-- Center: Animated Circuit Model + Real Statistics & Fun Fact -->
+      <div class="cutscene-mid-grid">
+        <div class="cutscene-track-box">
+          <div class="cutscene-box-label">OFICIÁLNÍ MODEL OKRUHU · ${gp.code}</div>
+          <svg viewBox="0 0 400 220" style="width:100%;max-width:410px;height:210px">
+            <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="${gp.color}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"
+                  class="${animateIntro ? 'cutscene-svg-draw' : ''}"/>
+            <path d="${trackPath}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" class="gp-trace-line"/>
+            <circle cx="${sfSvgX}" cy="${sfSvgY}" r="6.5" fill="#ffffff" stroke="${gp.color}" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="cutscene-facts-box">
+          <div class="cutscene-stats-grid num">
+            <div class="cutscene-stat"><span>Délka kola</span><b>${gp.lengthKm}</b></div>
+            <div class="cutscene-stat"><span>Počet zatáček</span><b>${gp.corners}</b></div>
+            <div class="cutscene-stat"><span>Délka závodu</span><b>${gp.laps} kol</b></div>
+            <div class="cutscene-stat"><span>Max. rychlost</span><b>${gp.topSpeed}</b></div>
+            <div class="cutscene-stat"><span>První GP F1</span><b>${gp.firstGp}</b></div>
+            <div class="cutscene-stat"><span>Šance deště</span><b style="color:#7dd3fc">${Math.round(gp.rainChance * 100)} %</b></div>
+          </div>
+
+          <div class="cutscene-record-bar num">
+            <span>TRAŤOVÝ REKORD</span>
+            <b>${gp.lapRecord}</b>
+          </div>
+
+          <div class="cutscene-trivia">
+            <div class="cutscene-box-label" style="margin-bottom:5px;color:#f5d77f">TRACK INSIGHT · ZAJÍMAVOST OKRUHU</div>
+            <p>${gp.funFact}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Interactive Starting Tyre & Planned Pit Stop Strategy -->
+      <div class="cutscene-strategy-shell">
+        <div class="cutscene-strategy-head">
+          <div>
+            <div class="cutscene-box-label" style="color:#ffffff">PŘEDZÁVODNÍ STRATEGIE STÁJE</div>
+            <div style="font-size:12.5px;color:rgba(226,232,240,0.75)">Zvol si startovní pneumatiky a naplánuj kolo zastávky v boxech pro oba monoposty.</div>
+          </div>
+          <button onclick="launchFromCutscene()" class="gt-cta-race" style="height:44px;padding:0 26px;font-size:14.5px">
+            Vjet na startovní rošt →
+          </button>
+        </div>
+
+        <div class="cutscene-drivers-grid">
+          ${drivers.map((d, slot) => {
+            const strat = preRaceStrategy[slot];
+            return `
+              <div class="cutscene-driver-card">
+                <div class="cutscene-drv-top">
+                  <img src="${getDriverLocalPhoto(d.id)}" alt="${d.name}" class="cutscene-drv-avatar" onerror="handleDriverPhotoError(this,'${d.id}')" />
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      ${renderFlagSVG(d.nat, 16, 11)}
+                      <span style="font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${slot + 1} ${d.name}</span>
+                    </div>
+                    <div class="num" style="font-size:11px;color:rgba(203,213,225,0.75)">OVR ${d.ovr} · Mokro ${d.stats.des} · Opotřebení pneu -${state.tuning.tires * 7} %</div>
+                  </div>
+                </div>
+
+                <div class="cutscene-strat-row">
+                  <span class="cutscene-strat-lbl">Startovní pneu</span>
+                  <div class="cutscene-pill-group">
+                    ${['S', 'M', 'H', 'I'].map(cp => {
+                      const active = strat.startTyre === cp;
+                      const m = compMeta[cp];
+                      return `<button type="button" onclick="setCutsceneStartTyre(${slot}, '${cp}')" class="cutscene-tyre-btn ${active ? 'active' : ''}" style="${active ? `background:${m.color};color:${m.text};border-color:${m.color}` : ''}">${cp} · ${m.name}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="cutscene-strat-row">
+                  <span class="cutscene-strat-lbl">Plánovaný pit</span>
+                  <div class="cutscene-pill-group" style="flex-wrap:wrap">
+                    <button type="button" onclick="setCutscenePitLap(${slot}, 0)" class="cutscene-lap-btn ${strat.plannedPitLap === 0 ? 'active' : ''}">Ručně</button>
+                    ${lapOptions.map(l => `
+                      <button type="button" onclick="setCutscenePitLap(${slot}, ${l})" class="cutscene-lap-btn num ${strat.plannedPitLap === l ? 'active' : ''}">K${l}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="cutscene-strat-row">
+                  <span class="cutscene-strat-lbl">Směs v boxech</span>
+                  <div class="cutscene-pill-group">
+                    ${['S', 'M', 'H', 'I', 'W'].map(cp => {
+                      const active = strat.pitCompound === cp;
+                      const m = compMeta[cp];
+                      return `<button type="button" onclick="setCutscenePitComp(${slot}, '${cp}')" class="cutscene-tyre-btn ${active ? 'active' : ''}" style="${active ? `background:${m.color};color:${m.text};border-color:${m.color}` : ''}">${cp}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== 20-CAR GRAND PRIX SIMULATOR ==================== */
+function startSeasonRace(strategy = null) {
   const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
   const sq = calculateSquad();
   const liv = getLivery();
@@ -24,38 +231,54 @@ function startSeasonRace() {
   const diff = (typeof DIFFICULTIES !== 'undefined' && DIFFICULTIES[state.difficulty]) || { id: 'pro', name: 'Pro', aiBonus: 2.4, aiErs: true, rewardMult: 1.25 };
   const seasonDiff = (state.season - 1) * 2.2;
   const ersAggression = (state.setup.ers - 5) * 0.16;
+  const strat = strategy || preRaceStrategy;
 
   const grid = [
     {
+      uid: 'p_0',
+      wdcKey: sq.d1.id,
       driver: sq.d1,
       teamId: 'player',
       color: liv.primary,
       isPlayer: true,
       slot: 0,
+      startTyre: strat[0]?.startTyre || 'M',
+      plannedPitLap: strat[0]?.plannedPitLap || 0,
+      pitCompound: strat[0]?.pitCompound || 'M',
       effOvr: sq.d1.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
     },
     {
+      uid: 'p_1',
+      wdcKey: sq.d2.id,
       driver: sq.d2,
       teamId: 'player',
       color: liv.primary,
       isPlayer: true,
       slot: 1,
+      startTyre: strat[1]?.startTyre || 'M',
+      plannedPitLap: strat[1]?.plannedPitLap || 0,
+      pitCompound: strat[1]?.pitCompound || 'S',
       effOvr: sq.d2.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
     }
   ];
 
+  // Keep ALL authentic rival drivers on the grid even if player also owns/races them (e.g. 2x Leclerc allowed!)
+  let rivalIdx = 0;
   RIVAL_TEAMS.forEach(t => {
     t.drivers.forEach(dId => {
-      let d = DRIVER_MAP[dId];
-      if (!d || state.lineup.includes(d.id)) {
-        d = DRIVERS.find(x => !grid.some(g => g.driver.id === x.id)) || DRIVERS[0];
-      }
+      const d = DRIVER_MAP[dId] || DRIVERS[0];
+      const wdcKey = state.lineup.includes(d.id) ? `ai_${d.id}` : d.id;
       grid.push({
+        uid: `r_${rivalIdx++}`,
+        wdcKey,
         driver: d,
         teamId: t.id,
         color: t.color,
         isPlayer: false,
         slot: -1,
+        startTyre: Math.random() < 0.35 ? 'S' : 'M',
+        plannedPitLap: 0,
+        pitCompound: 'M',
         effOvr: d.ovr + (t.carBonus || 0) + diff.aiBonus + seasonDiff
       });
     });
@@ -65,6 +288,8 @@ function startSeasonRace() {
   grid.sort((a, b) => (b.effOvr + Math.random() * 4.2) - (a.effOvr + Math.random() * 4.2));
 
   const cars = grid.map((item, idx) => ({
+    uid: item.uid,
+    wdcKey: item.wdcKey,
     id: item.driver.id,
     code: item.driver.code,
     fullName: item.driver.name,
@@ -81,13 +306,14 @@ function startSeasonRace() {
     finishTime: 0,
     bestLap: 999,
     lapStartTime: 0,
-    tyre: 'M',
+    tyre: item.startTyre,
     tyreLife: 100,
     ers: 85,
     ersActive: false,
     pace: 'norm',
     pitNext: false,
-    pitCompound: 'M',
+    plannedPitLap: item.plannedPitLap,
+    pitCompound: item.pitCompound,
     inPitTimer: 0
   }));
 
@@ -108,6 +334,9 @@ function startSeasonRace() {
 
   navigate('race');
   MusicPlayer.setContextMood('race');
+
+  const raceBg = document.getElementById('raceBgImg');
+  if (raceBg) raceBg.src = getTrackBgPhoto(gp.id);
 
   document.getElementById('raceGpFlag').innerHTML = renderFlagSVG(gp.nat, 24, 16);
   document.getElementById('raceGpTag').textContent = gp.name.toUpperCase();
@@ -226,78 +455,136 @@ function setPitComp(slot, cp) {
   }
 }
 
+function setPlannedPitLap(slot, lap) {
+  const c = race?.cars.find(x => x.isPlayer && x.slot === slot);
+  if (!c || !race) return;
+  if (lap > 0 && lap <= c.lap) {
+    showToast(`Kolo ${lap} již probíhá — zvol pozdější kolo nebo PIT TEĎ.`);
+    return;
+  }
+  c.plannedPitLap = c.plannedPitLap === lap ? 0 : lap;
+  SoundFX.click();
+  if (c.plannedPitLap > 0) {
+    setRadio(`STRATEGIE: ${c.fullName} naplánován do boxů v kole ${c.plannedPitLap} pro směs (${c.pitCompound}).`);
+  }
+  renderPitWallControls();
+}
+
 function togglePit(slot) {
   const c = race?.cars.find(x => x.isPlayer && x.slot === slot);
   if (c) {
     c.pitNext = !c.pitNext;
+    if (c.pitNext) c.plannedPitLap = 0;
     SoundFX.chime();
     if (c.pitNext) setRadio(`BOX BOX! ${c.fullName} povolán na konci kola pro směs Pirelli (${c.pitCompound}).`);
     renderPitWallControls();
   }
 }
 
+function updatePitWallTelemetry() {
+  if (!race) return;
+  const compColors = { S: '#e10600', M: '#eab308', H: '#f8fafc', I: '#10b981', W: '#38bdf8' };
+  race.cars.filter(c => c.isPlayer).forEach(c => {
+    const tyreEl = document.getElementById(`pwTyre_${c.slot}`);
+    const lifeEl = document.getElementById(`pwLife_${c.slot}`);
+    const ersEl = document.getElementById(`pwErs_${c.slot}`);
+    if (tyreEl) {
+      tyreEl.textContent = c.tyre;
+      tyreEl.style.color = compColors[c.tyre] || '#eab308';
+    }
+    if (lifeEl) {
+      lifeEl.textContent = `${Math.round(c.tyreLife)}%`;
+      lifeEl.style.color = c.tyreLife > 50 ? '#34d399' : c.tyreLife > 24 ? '#fbbf24' : '#f87171';
+    }
+    if (ersEl) {
+      ersEl.textContent = `${Math.round(c.ers)}%`;
+    }
+  });
+}
+
 function renderPitWallControls() {
   if (!race) return;
   const pCars = race.cars.filter(c => c.isPlayer).sort((a, b) => a.slot - b.slot);
   const compColors = { S: '#e10600', M: '#eab308', H: '#f8fafc', I: '#10b981', W: '#38bdf8' };
+  const totalLaps = race.gp.laps;
 
   document.getElementById('pitWallControls').innerHTML = pCars.map(c => {
     const tyreClr = compColors[c.tyre] || '#eab308';
-    const lifeClr = c.tyreLife > 50 ? '#10b981' : c.tyreLife > 24 ? '#f59e0b' : '#ef4444';
+    const lifeClr = c.tyreLife > 50 ? '#34d399' : c.tyreLife > 24 ? '#fbbf24' : '#f87171';
+    const lapBtns = [];
+    for (let l = 2; l <= totalLaps - 1; l++) {
+      const passed = l <= c.lap && !race.started ? false : (race.started && l < c.lap);
+      const isPlanned = c.plannedPitLap === l;
+      lapBtns.push(`
+        <button type="button" onclick="setPlannedPitLap(${c.slot}, ${l})" ${passed ? 'disabled' : ''}
+                class="gt-pw-lap-btn num ${isPlanned ? 'active' : ''}"
+                title="Naplánovat pit stop na Kolo ${l}">
+          K${l}
+        </button>
+      `);
+    }
+
     return `
-      <div class="gt-glass" style="border-radius:16px;padding:15px 18px;border-left:4px solid ${c.color}">
+      <div class="gt-pitwall-card" style="border-left:4px solid ${c.color}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
-            <div style="width:38px;height:38px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;background:#111622">
+            <div style="width:40px;height:40px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.22);flex-shrink:0;background:#111622">
               <img src="${getDriverLocalPhoto(c.id)}" alt="${c.fullName}" style="width:100%;height:100%;object-fit:cover;object-position:center 15%" onerror="handleDriverPhotoError(this,'${c.id}')"/>
             </div>
             <div style="min-width:0">
               <div style="display:flex;align-items:center;gap:7px">
                 ${renderFlagSVG(c.nat, 18, 12)}
-                <span style="font-family:var(--font-display);font-weight:800;font-size:17px;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.fullName}</span>
+                <span style="font-family:var(--font-display);font-weight:800;font-size:17px;text-transform:uppercase;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.fullName}</span>
               </div>
-              <div class="font-mono" style="font-size:11px;color:var(--text-secondary);display:flex;align-items:center;gap:10px;margin-top:2px">
-                <span>PNEU <b style="color:${tyreClr}">${c.tyre}</b> <span style="color:${lifeClr}">${Math.round(c.tyreLife)}%</span></span>
-                <span>·</span>
-                <span>ERS <b style="color:#38bdf8">${Math.round(c.ers)}%</b></span>
+              <div class="num" style="font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:8px;margin-top:2px">
+                <span>PNEU <b id="pwTyre_${c.slot}" style="color:${tyreClr}">${c.tyre}</b> <span id="pwLife_${c.slot}" style="color:${lifeClr};font-weight:700">${Math.round(c.tyreLife)}%</span></span>
+                <span style="opacity:0.4">·</span>
+                <span>ERS <b id="pwErs_${c.slot}" style="color:#38bdf8">${Math.round(c.ers)}%</b></span>
+                ${c.plannedPitLap > 0 ? `<span style="color:#f5d77f;font-weight:700">· Pit K${c.plannedPitLap}</span>` : ''}
               </div>
             </div>
           </div>
 
           <button onclick="toggleCarERS(${c.slot})"
-                  class="gt-btn"
-                  style="height:34px;padding:0 14px;font-size:12.5px;border-radius:9px;${c.ersActive ? 'background:#38bdf8;color:#06101a;font-weight:900;box-shadow:0 0 20px rgba(56,189,248,0.55)' : 'background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#bae6fd'}">
+                  class="gt-pw-ers-btn ${c.ersActive ? 'active' : ''}">
             ERS ${c.ersActive ? 'AKTIVNÍ' : 'OVERTAKE'}
           </button>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-bottom:8px">
           <!-- Pace Mode -->
-          <div style="display:flex;gap:4px;background:rgba(6,8,14,0.75);padding:4px;border-radius:10px;border:1px solid rgba(255,255,255,0.08)">
+          <div class="gt-pw-segment">
             ${[['eco','ŠETŘIT'],['norm','TEMPO'],['push','ÚTOK']].map(([m, lbl]) => `
               <button onclick="setCarPace(${c.slot},'${m}')"
-                      style="flex:1;height:28px;border-radius:7px;font-family:var(--font-display);font-weight:800;font-size:12px;letter-spacing:0.08em;transition:all 0.15s;${c.pace === m ? 'background:#f8fafc;color:#090c12' : 'color:var(--text-muted)'}">
+                      class="gt-pw-seg-btn ${c.pace === m ? 'active' : ''}">
                 ${lbl}
               </button>
             `).join('')}
           </div>
 
-          <!-- Tyre Compound + Box Call -->
+          <!-- Tyre Compound + Instant Box Call -->
           <div style="display:flex;align-items:center;gap:6px">
-            <div style="display:flex;gap:3px;background:rgba(6,8,14,0.75);padding:4px;border-radius:10px;border:1px solid rgba(255,255,255,0.08)">
+            <div class="gt-pw-segment" style="gap:2px">
               ${['S','M','H','I','W'].map(cp => `
                 <button onclick="setPitComp(${c.slot},'${cp}')"
-                        class="font-mono"
-                        style="width:24px;height:28px;border-radius:6px;font-size:11px;font-weight:800;${c.pitCompound === cp ? `background:${compColors[cp]};color:${cp === 'S' || cp === 'W' ? '#fff' : '#090c12'}` : 'color:var(--text-muted)'}">
+                        class="gt-pw-comp-btn num ${c.pitCompound === cp ? 'active' : ''}"
+                        style="${c.pitCompound === cp ? `background:${compColors[cp]};color:${cp === 'S' || cp === 'W' ? '#fff' : '#090c12'}` : ''}">
                   ${cp}
                 </button>
               `).join('')}
             </div>
             <button onclick="togglePit(${c.slot})"
-                    class="gt-btn"
-                    style="flex:1;height:36px;padding:0 10px;font-size:12px;border-radius:9px;${c.pitNext ? 'background:#e10600;color:#fff;box-shadow:0 0 18px rgba(225,6,0,0.5)' : 'background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff'}">
-              ${c.pitNext ? 'BOX POTVRZEN' : 'PIT STOP'}
+                    class="gt-pw-pit-btn ${c.pitNext ? 'active' : ''}">
+              ${c.pitNext ? 'BOX POTVRZEN' : 'PIT TEĎ'}
             </button>
+          </div>
+        </div>
+
+        <!-- Planned Pit Lap Selector -->
+        <div class="gt-pw-plan-row">
+          <span class="gt-pw-plan-lbl">Plán pitu:</span>
+          <div class="gt-pw-plan-pills">
+            ${lapBtns.join('')}
           </div>
         </div>
       </div>
@@ -319,21 +606,7 @@ window.addEventListener('resize', () => {
 });
 
 function getSplinePt(pts, t) {
-  const n = pts.length;
-  const w = ((t % 1) + 1) % 1;
-  const s = w * n;
-  const i = Math.floor(s);
-  const f = s - i;
-  const p0 = pts[(i - 1 + n) % n];
-  const p1 = pts[i % n];
-  const p2 = pts[(i + 1) % n];
-  const p3 = pts[(i + 2) % n];
-  const f2 = f * f;
-  const f3 = f2 * f;
-  return [
-    0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * f + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * f2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * f3),
-    0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * f + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * f2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * f3)
-  ];
+  return getCatmullPt(pts, t);
 }
 
 function raceLoop(now) {
@@ -385,6 +658,14 @@ function raceLoop(now) {
       return;
     }
 
+    // Trigger planned pit lap automatically once car is on that lap
+    if (car.isPlayer && car.plannedPitLap > 0 && car.lap >= car.plannedPitLap && car.lap < race.gp.laps && !car.pitNext) {
+      car.pitNext = true;
+      car.plannedPitLap = 0;
+      setRadio(`PLÁN STRATEGIE: Kolo ${car.lap} — ${car.fullName} míří na konci kola do boxů pro směs (${car.pitCompound}).`);
+      renderPitWallControls();
+    }
+
     let spd = 0.096 + (car.ovr - 70) * 0.00074;
     const wearBase = car.tyre === 'S' ? 4.3 : car.tyre === 'M' ? 2.6 : car.tyre === 'H' ? 1.6 : 2.4;
     const paceM = car.pace === 'push' ? 1.055 : car.pace === 'eco' ? 0.95 : 1.0;
@@ -410,6 +691,7 @@ function raceLoop(now) {
         car.ers = Math.max(0, car.ers - 18 * dt);
       } else {
         car.ersActive = false;
+        if (car.isPlayer) renderPitWallControls();
       }
     } else {
       car.ers = Math.min(100, car.ers + (5.2 + (car.isPlayer ? state.tuning.power * 0.85 : 0)) * dt);
@@ -454,6 +736,7 @@ function raceLoop(now) {
         car.finished = true;
         car.finishTime = race.elapsed;
       }
+      if (car.isPlayer) renderPitWallControls();
     }
   });
 
@@ -468,10 +751,10 @@ function raceLoop(now) {
   drawRaceTrack(sorted);
   renderTimingTower(sorted);
 
-  // Refresh live tyre % & ERS % on pit wall every 450ms without breaking button clicks
-  if (now - lastPitUiSync > 480) {
+  // Smooth telemetry number updates without replacing Pit Wall buttons
+  if (now - lastPitUiSync > 250) {
     lastPitUiSync = now;
-    renderPitWallControls();
+    updatePitWallTelemetry();
   }
 
   if (race.cars.filter(c => c.isPlayer).every(c => c.finished)) {
@@ -503,46 +786,68 @@ function drawRaceTrack() {
   }
 
   const pts = race.gp.pts;
+  const padX = 28 * dpr;
+  const padY = 24 * dpr;
+  const iw = w - padX * 2;
+  const ih = h - padY * 2;
+
   ctx.beginPath();
-  for (let i = 0; i <= 180; i++) {
-    const [nx, ny] = getSplinePt(pts, i / 180);
-    if (i === 0) ctx.moveTo(nx * w, ny * h);
-    else ctx.lineTo(nx * w, ny * h);
+  for (let i = 0; i <= 220; i++) {
+    const [nx, ny] = getSplinePt(pts, i / 220);
+    const x = padX + nx * iw;
+    const y = padY + ny * ih;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
   ctx.closePath();
 
-  // FIA Red/White Kerb Base + Asphalt + Racing Line
-  ctx.strokeStyle = 'rgba(225, 6, 0, 0.45)';
-  ctx.lineWidth = 23 * dpr;
+  // Outer Shadow + FIA Red/White Kerb Base + Asphalt + Racing Line
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.lineWidth = 28 * dpr;
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-  ctx.lineWidth = 23 * dpr;
+  ctx.strokeStyle = 'rgba(225, 6, 0, 0.52)';
+  ctx.lineWidth = 22 * dpr;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.lineWidth = 22 * dpr;
   ctx.setLineDash([8 * dpr, 10 * dpr]);
   ctx.stroke();
   ctx.setLineDash([]);
 
   ctx.strokeStyle = '#141a26';
-  ctx.lineWidth = 17 * dpr;
+  ctx.lineWidth = 16 * dpr;
   ctx.stroke();
 
   ctx.strokeStyle = race.gp.color;
-  ctx.lineWidth = 1.6 * dpr;
+  ctx.lineWidth = 1.8 * dpr;
   ctx.setLineDash([7 * dpr, 9 * dpr]);
   ctx.stroke();
   ctx.setLineDash([]);
 
   // Start/Finish Checkered Line Marker
   const [sx, sy] = getSplinePt(pts, 0);
+  const [sx2, sy2] = getSplinePt(pts, 0.01);
+  const angle = Math.atan2((sy2 - sy) * ih, (sx2 - sx) * iw);
+  ctx.save();
+  ctx.translate(padX + sx * iw, padY + sy * ih);
+  ctx.rotate(angle);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(sx * w - 4 * dpr, sy * h - 11 * dpr, 8 * dpr, 22 * dpr);
+  ctx.fillRect(-3.5 * dpr, -11 * dpr, 7 * dpr, 22 * dpr);
+  ctx.fillStyle = '#090c12';
+  ctx.fillRect(-3.5 * dpr, -11 * dpr, 3.5 * dpr, 5.5 * dpr);
+  ctx.fillRect(0, -5.5 * dpr, 3.5 * dpr, 5.5 * dpr);
+  ctx.fillRect(-3.5 * dpr, 0, 3.5 * dpr, 5.5 * dpr);
+  ctx.fillRect(0, 5.5 * dpr, 3.5 * dpr, 5.5 * dpr);
+  ctx.restore();
 
   // Draw 20 Cars (Rivals first, Player cars on top)
   const drawOrder = [...race.cars].sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
   drawOrder.forEach(car => {
     const [cx, cy] = getSplinePt(pts, Math.max(0, car.progress));
-    const x = cx * w;
-    const y = cy * h;
+    const x = padX + cx * iw;
+    const y = padY + cy * ih;
 
     if (car.isPlayer) {
       ctx.beginPath();
@@ -563,7 +868,7 @@ function drawRaceTrack() {
     ctx.stroke();
 
     if (car.isPlayer) {
-      ctx.font = `800 ${10.5 * dpr}px "JetBrains Mono", monospace`;
+      ctx.font = `800 ${10.5 * dpr}px "Inter", sans-serif`;
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.fillText(car.code, x, y - 14 * dpr);
@@ -598,16 +903,16 @@ function renderTimingTower(sorted) {
   document.getElementById('raceTimingTower').innerHTML = sorted.map((c, idx) => {
     const gap = idx === 0 ? 'LEADER' : `+${((leaderP - c.progress) * 9.2).toFixed(1)}s`;
     return `
-      <div class="font-mono"
+      <div class="num"
            style="display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:7px;font-size:11.5px;${c.isPlayer ? 'background:rgba(212,175,55,0.22);border:1px solid rgba(212,175,55,0.55);font-weight:800' : 'background:rgba(255,255,255,0.035)'}">
         <div style="display:flex;align-items:center;gap:7px;min-width:0">
-          <span style="width:18px;text-align:right;color:${idx < 3 ? 'var(--gt-gold-bright)' : 'var(--text-muted)'}">${idx + 1}</span>
+          <span style="width:18px;text-align:right;color:${idx < 3 ? '#f5d77f' : '#94a3b8'}">${idx + 1}</span>
           <span style="width:3px;height:14px;border-radius:99px;background:${c.color}"></span>
           <span style="color:#fff">${c.code}</span>
           ${c.inPitTimer > 0 ? `<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:#e10600;color:#fff">PIT</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:10.5px;color:var(--text-secondary)">${gap}</span>
+          <span style="font-size:10.5px;color:#cbd5e1">${gap}</span>
           <span style="width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;${compBg[c.tyre]}">${c.tyre}</span>
         </div>
       </div>
@@ -621,8 +926,8 @@ function finishSeasonRace(sorted) {
 
   sorted.forEach((c, idx) => {
     let pts = FIA_POINTS[idx] || 0;
-    if (idx < 10 && c.id === flDriver.id) pts += 1;
-    state.seasonData.wdc[c.id] = (state.seasonData.wdc[c.id] || 0) + pts;
+    if (idx < 10 && c.uid === flDriver.uid) pts += 1;
+    state.seasonData.wdc[c.wdcKey] = (state.seasonData.wdc[c.wdcKey] || 0) + pts;
     state.seasonData.wcc[c.teamId] = (state.seasonData.wcc[c.teamId] || 0) + pts;
   });
 

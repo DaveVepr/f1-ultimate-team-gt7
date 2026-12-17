@@ -71,10 +71,16 @@ function navigate(view) {
   const backBtn = document.getElementById('btnBackToMap');
   if (backBtn) backBtn.classList.toggle('hidden', view === 'map' || view === 'race');
 
+  const bottomFooter = document.getElementById('bottomHintsFooter');
+  if (bottomFooter) bottomFooter.classList.toggle('hidden', view === 'race');
+
   if (view === 'cafe') MusicPlayer.setContextMood('cafe');
   else if (view !== 'race') MusicPlayer.setContextMood('menu');
 
-  if (view === 'season') renderSeasonHub();
+  if (view === 'season') {
+    previewSeasonRoundIdx = null;
+    renderSeasonHub();
+  }
   if (view === 'standings') renderStandings();
   if (view === 'packs') renderPackStore();
   if (view === 'tuning') renderTuningShop();
@@ -997,10 +1003,18 @@ function claimBook(id) {
   SoundFX.heroFanfare();
   saveState();
   renderCafe();
-  showToast(`GT Café ${b.num} dokončeno: +${b.credits.toLocaleString('cs-CZ')} Cr.`);
+  showToast(`Paddock Café ${b.num} dokončeno: +${b.credits.toLocaleString('cs-CZ')} Cr.`);
 }
 
-/* ==================== SEASON HUB + DIFFICULTY SELECTOR ==================== */
+/* ==================== WORLD CIRCUITS / SEASON HUB + PREVIEW ==================== */
+let previewSeasonRoundIdx = null;
+
+function selectSeasonPreview(idx) {
+  previewSeasonRoundIdx = idx;
+  SoundFX.click();
+  renderSeasonHub();
+}
+
 function setDifficulty(diffId) {
   if (!DIFFICULTIES[diffId]) return;
   state.difficulty = diffId;
@@ -1011,30 +1025,44 @@ function setDifficulty(diffId) {
 
 function renderSeasonHub() {
   document.getElementById('seasonNumTitle').textContent = state.season;
-  const curIdx = state.seasonData.round;
+  const activeIdx = Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round);
+  const shownIdx = (previewSeasonRoundIdx !== null && previewSeasonRoundIdx >= 0 && previewSeasonRoundIdx < SEASON_CALENDAR.length)
+    ? previewSeasonRoundIdx
+    : activeIdx;
   const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.pro;
 
-  document.getElementById('seasonCalendarStrip').innerHTML = SEASON_CALENDAR.map((gp, idx) => {
+  const gp = SEASON_CALENDAR[shownIdx];
+  const bgImg = document.getElementById('seasonBgImg');
+  if (bgImg && gp) {
+    bgImg.src = getTrackBgPhoto(gp.id);
+  }
+
+  document.getElementById('seasonCalendarStrip').innerHTML = SEASON_CALENDAR.map((item, idx) => {
     const res = state.seasonData.results[idx];
-    const isCurrent = idx === curIdx;
+    const isCurrent = idx === activeIdx;
+    const isSelected = idx === shownIdx;
     return `
-      <div class="season-round-card stagger-in ${isCurrent ? 'current' : res ? 'done' : ''}" style="--i:${idx}">
+      <button type="button" onclick="selectSeasonPreview(${idx})"
+              class="season-round-card stagger-in ${isCurrent ? 'current' : res ? 'done' : ''} ${isSelected ? 'is-selected' : ''}"
+              style="--i:${idx};text-align:left">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="num" style="font-size:10.5px;font-weight:700;color:${isCurrent ? 'var(--f1-crimson)' : 'var(--ink-muted)'}">Kolo ${idx + 1}</span>
-          ${renderFlagSVG(gp.nat, 18, 12)}
+          <span class="num" style="font-size:10.5px;font-weight:700;color:${isCurrent ? 'var(--f1-crimson)' : 'var(--ink-muted)'}">Kolo ${idx + 1} · ${item.code}</span>
+          ${renderFlagSVG(item.nat, 18, 12)}
         </div>
-        <div style="font-size:13px;font-weight:700;color:var(--ink-primary);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${gp.name}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--ink-primary);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
         <div class="num" style="font-size:11px;margin-top:4px;color:${res ? '#059669' : isCurrent ? 'var(--f1-crimson)' : 'var(--ink-muted)'};font-weight:600">
-          ${res ? `Dokončeno · P${res.bestPos}` : isCurrent ? 'Aktuální podnik' : 'Nadcházející'}
+          ${res ? `Dokončeno · P${res.bestPos}` : isCurrent ? 'Aktuální podnik' : 'Náhled okruhu'}
         </div>
-      </div>
+      </button>
     `;
   }).join('');
 
-  const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, curIdx)];
   const match = getSetupMatch(gp);
   const adjReward = Math.round(gp.reward * diff.rewardMult);
-  const ptsSvg = gp.pts.map(p => `${p[0] * 260},${p[1] * 145}`).join(' ');
+  const trackPath = getSmoothCircuitSvgPath(gp.pts, 320, 185, 22, 180);
+  const [sfX, sfY] = getCatmullPt(gp.pts, 0);
+  const sfSvgX = (22 + sfX * (320 - 44)).toFixed(1);
+  const sfSvgY = (22 + sfY * (185 - 44)).toFixed(1);
 
   const diffButtons = Object.values(DIFFICULTIES).map(d => {
     const active = d.id === diff.id;
@@ -1050,52 +1078,90 @@ function renderSeasonHub() {
     `;
   }).join('');
 
+  const isPreviewingOther = shownIdx !== activeIdx;
+
   document.getElementById('nextGpSpotlight').innerHTML = `
-    <div class="col-5" style="padding:24px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#11141c;color:#fff">
-      <svg viewBox="0 0 260 145" style="width:100%;max-width:300px;height:155px">
-        <polygon points="${ptsSvg}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="10" stroke-linejoin="round"/>
-        <polygon points="${ptsSvg}" fill="none" stroke="${gp.color}" stroke-width="3.5" stroke-linejoin="round"/>
-        <polygon points="${ptsSvg}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" class="gp-trace-line"/>
-      </svg>
-      <div class="num" style="font-size:12px;color:rgba(255,255,255,0.72);margin-top:10px">${gp.track} · ${gp.laps} kol</div>
-    </div>
+    <div class="wc-spotlight-grid">
+      <!-- Left: Atmospheric Circuit Showcase + World Circuits Emblem + Catmull-Rom Track Model -->
+      <div class="wc-track-stage" style="--gp-accent:${gp.color}">
+        <img src="${getTrackBgPhoto(gp.id)}" alt="${gp.track}" class="wc-stage-photo" />
+        <div class="wc-stage-overlay"></div>
 
-    <div class="col-7">
-      <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:6px">
-        ${renderFlagSVG(gp.nat, 22, 15)}
-        <span class="gt-kv-label">Kolo ${curIdx + 1} z 10 · FIA World Championship</span>
-      </div>
-      <h3 style="font-size:28px;font-weight:500;margin:0;color:var(--ink-primary);letter-spacing:-0.02em">${gp.name}</h3>
-      <p style="font-size:13.5px;color:var(--ink-secondary);margin:5px 0 16px">
-        ${gp.type} · Pravděpodobnost deště: <b class="num" style="color:var(--gt-blue)">${Math.round(gp.rainChance * 100)} %</b>
-      </p>
-
-      <div class="gt-kv-label" style="margin-bottom:6px">Obtížnost soupeřů FIA</div>
-      <div class="gt-diff-bar">${diffButtons}</div>
-      <div style="font-size:12px;color:var(--ink-muted);margin:-10px 0 16px">${diff.desc}</div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px">
-        <div class="gt-subpanel" style="padding:11px 13px;background:var(--surface-subtle)">
-          <div class="gt-kv-label">Prémie za 1. místo</div>
-          <div class="num" style="font-size:17px;font-weight:700;color:var(--ink-primary);margin-top:2px">${adjReward.toLocaleString('cs-CZ')} Cr.</div>
+        <div class="wc-stage-top">
+          ${renderCircuitLogoSVG(gp, 72)}
+          <div style="min-width:0">
+            <div class="wc-stage-code">${gp.location} · EST. ${gp.estYear}</div>
+            <div class="wc-stage-trackname">${gp.track}</div>
+          </div>
         </div>
-        <div class="gt-subpanel" style="padding:11px 13px;background:var(--surface-subtle)">
-          <div class="gt-kv-label">Shoda setupu</div>
-          <div class="num" style="font-size:17px;font-weight:700;color:${match >= 80 ? '#059669' : '#b45309'};margin-top:2px">${match} %</div>
+
+        <div class="wc-stage-svg-wrap">
+          <svg viewBox="0 0 320 185" style="width:100%;max-width:340px;height:185px">
+            <path d="${trackPath}" fill="none" stroke="rgba(0,0,0,0.65)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="${gp.color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${trackPath}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" class="gp-trace-line"/>
+            <circle cx="${sfSvgX}" cy="${sfSvgY}" r="5.5" fill="#ffffff" stroke="${gp.color}" stroke-width="2.5"/>
+          </svg>
         </div>
-        <div class="gt-subpanel" style="padding:11px 13px;background:var(--surface-subtle)">
-          <div class="gt-kv-label">Ideální přítlak / podv.</div>
-          <div class="num" style="font-size:17px;font-weight:700;color:var(--ink-primary);margin-top:2px">${gp.idealAero}/10 · ${gp.idealSusp}/10</div>
+
+        <div class="wc-telemetry-chips num">
+          <span><b>${gp.lengthKm}</b> délka</span>
+          <span><b>${gp.corners}</b> zatáček</span>
+          <span><b>${gp.drsZones}×</b> DRS</span>
+          <span><b>${gp.topSpeed}</b> max</span>
         </div>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:10px">
-        <button onclick="startSeasonRace()" class="gt-cta-race">
-          Odstartovat Grand Prix →
-        </button>
-        <button onclick="navigate('tuning')" class="gt-btn gt-btn-light-outline" style="height:40px">
-          Upravit setup v Tuning Shopu
-        </button>
+      <!-- Right: Crisp Race Briefing, Fun Fact, Difficulty & Launch -->
+      <div class="wc-briefing-col">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <div style="display:inline-flex;align-items:center;gap:9px">
+            ${renderFlagSVG(gp.nat, 22, 15)}
+            <span class="gt-kv-label">Kolo ${shownIdx + 1} z 10 · ${gp.laps} kol · 1. GP ${gp.firstGp}</span>
+          </div>
+          ${isPreviewingOther ? `<button onclick="selectSeasonPreview(${activeIdx})" class="gt-btn gt-btn-light-outline" style="height:28px;font-size:11.5px;padding:0 10px">Zpět na aktuální kolo (${activeIdx + 1})</button>` : ''}
+        </div>
+
+        <h3 style="font-size:30px;font-weight:700;margin:0;color:var(--ink-primary);letter-spacing:-0.02em">${gp.name}</h3>
+        <p style="font-size:13.5px;color:var(--ink-secondary);margin:4px 0 12px">
+          ${gp.type} · Pravděpodobnost deště: <b class="num" style="color:var(--gt-blue)">${Math.round(gp.rainChance * 100)} %</b>
+        </p>
+
+        <div class="wc-funfact-box">
+          <div class="wc-funfact-meta">
+            <span>REKORD KOLA: <b class="num">${gp.lapRecord}</b></span>
+          </div>
+          <p>${gp.funFact}</p>
+        </div>
+
+        <div class="gt-kv-label" style="margin-bottom:6px">Obtížnost soupeřů FIA</div>
+        <div class="gt-diff-bar">${diffButtons}</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin:-10px 0 14px">${diff.desc}</div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:18px">
+          <div class="gt-subpanel" style="padding:10px 12px;background:var(--surface-subtle)">
+            <div class="gt-kv-label">Prémie za 1. místo</div>
+            <div class="num" style="font-size:17px;font-weight:700;color:var(--ink-primary);margin-top:2px">${adjReward.toLocaleString('cs-CZ')} Cr.</div>
+          </div>
+          <div class="gt-subpanel" style="padding:10px 12px;background:var(--surface-subtle)">
+            <div class="gt-kv-label">Shoda setupu</div>
+            <div class="num" style="font-size:17px;font-weight:700;color:${match >= 80 ? '#059669' : '#b45309'};margin-top:2px">${match} %</div>
+          </div>
+          <div class="gt-subpanel" style="padding:10px 12px;background:var(--surface-subtle)">
+            <div class="gt-kv-label">Ideální přítlak / podv.</div>
+            <div class="num" style="font-size:17px;font-weight:700;color:var(--ink-primary);margin-top:2px">${gp.idealAero}/10 · ${gp.idealSusp}/10</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button onclick="${isPreviewingOther ? `selectSeasonPreview(${activeIdx}); openPreRaceCutscene();` : 'openPreRaceCutscene()'}" class="gt-cta-race">
+            ${isPreviewingOther ? `Spustit aktuální Kolo ${activeIdx + 1} →` : 'Vstoupit na víkend Grand Prix →'}
+          </button>
+          <button onclick="navigate('tuning')" class="gt-btn gt-btn-light-outline" style="height:40px">
+            Upravit setup v Tuning Shopu
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -1113,9 +1179,10 @@ function renderStandings() {
   ];
   RIVAL_TEAMS.forEach(t => {
     t.drivers.forEach(dId => {
-      if (state.lineup.includes(dId)) return;
       const d = DRIVER_MAP[dId];
-      if (d) wdcEntries.push({ id: d.id, name: d.name, nat: d.nat, team: t.name, color: t.color, pts: state.seasonData.wdc[d.id] || 0, isPlayer: false });
+      if (!d) return;
+      const aiKey = state.lineup.includes(dId) ? `ai_${dId}` : dId;
+      wdcEntries.push({ id: aiKey, name: d.name, nat: d.nat, team: t.name, color: t.color, pts: state.seasonData.wdc[aiKey] || 0, isPlayer: false });
     });
   });
   wdcEntries.sort((a, b) => b.pts - a.pts);
@@ -1155,7 +1222,7 @@ function openJukeboxModal() {
   openModal(`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line-light)">
       <div>
-        <div class="gt-eyebrow">Gran Turismo Sound System</div>
+        <div class="gt-eyebrow">Paddock Sound System</div>
         <h3 style="font-size:22px;font-weight:600;margin:2px 0 0;color:var(--ink-primary)">Hudební přehrávač &amp; Zvuk</h3>
       </div>
       <button onclick="closeModal()" class="gt-btn gt-btn-light-outline" style="height:32px;padding:0 10px">✕</button>
@@ -1307,7 +1374,7 @@ function openGodModeModal() {
 
     <!-- Quick Utility Boosts -->
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button onclick="addXP(500); showToast('+500 XP (+2 Collector Levely do GT Café)!'); if(currentView==='cafe' && typeof renderCafeLevelRewards==='function') renderCafeLevelRewards();" class="gt-btn gt-btn-light-outline" style="height:34px;font-size:12px">
+      <button onclick="addXP(500); showToast('+500 XP (+2 Collector Levely do Paddock Café)!'); if(currentView==='cafe' && typeof renderCafeLevelRewards==='function') renderCafeLevelRewards();" class="gt-btn gt-btn-light-outline" style="height:34px;font-size:12px">
         +500 XP (+2 Levely)
       </button>
       <button onclick="state.freePacks += 5; saveState(); if(currentView==='packs') renderPackStore(); showToast('+5× Bonus balíček přidán!');" class="gt-btn gt-btn-light-outline" style="height:34px;font-size:12px">

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   F1 ULTIMATE TEAM — GT7 MASTERPIECE EDITION
-   2. GT7 Soundtrack Jukebox (4 Local Studio Tracks + Custom MP3 Loader)
+   F1 ULTIMATE TEAM — PADDOCK EDITION
+   2. F1 Soundtrack Jukebox (4 Local Studio Tracks + Custom MP3 Loader)
       & Precision Web Audio API UI/Walkout Synthesizer
    ========================================================================== */
 
 const SOUNDTRACK_LIST = [
-  { id: 'lounge', domId: 'bgm_lounge', title: 'GT7 Resort Lounge', artist: 'Menu & World Map', src: './assets/audio/gt7-lounge.ogg', mood: 'menu' },
-  { id: 'cafe', domId: 'bgm_cafe', title: 'GT Café Sunset Jazz', artist: 'Hillside Lounge', src: './assets/audio/gt7-cafe.ogg', mood: 'menu' },
+  { id: 'lounge', domId: 'bgm_lounge', title: 'Paddock Resort Lounge', artist: 'Menu & World Map', src: './assets/audio/gt7-lounge.ogg', mood: 'menu' },
+  { id: 'cafe', domId: 'bgm_cafe', title: 'Paddock Sunset Jazz', artist: 'Hillside Lounge', src: './assets/audio/gt7-cafe.ogg', mood: 'menu' },
   { id: 'paddock', domId: 'bgm_paddock', title: 'F1 Paddock Telemetry', artist: 'Grid & Garage', src: './assets/audio/f1-paddock-pulse.mp3', mood: 'paddock' },
   { id: 'race', domId: 'bgm_race', title: 'Grand Prix Apex Drive', artist: 'Race Weekend', src: './assets/audio/f1-race-drive.ogg', mood: 'race' }
 ];

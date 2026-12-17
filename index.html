@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="F1 Ultimate Team — Gran Turismo 7 Edition. Sběratelské karty 60 legend Formule 1, fotorealistický GT7 World Resort, tuning monopostu a šampionát FIA." />
-  <title>F1 Ultimate Team — Gran Turismo 7 Edition</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111318'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='25' fill='%23ffffff'%3EGT%3C/text%3E%3Crect x='10' y='50' width='44' height='4' fill='%23e10600'/%3E%3C/svg%3E" />
+  <meta name="description" content="F1 Ultimate Team — Paddock Edition. Sběratelské karty 200 pilotů Formule 1, interaktivní závodní svět, tuning monopostu a šampionát FIA." />
+  <title>F1 Ultimate Team — Paddock Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111318'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%23ffffff'%3EF1%3C/text%3E%3Crect x='10' y='50' width='44' height='4' fill='%23e10600'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css" />
-  <link rel="stylesheet" href="./css/walkout.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261217c" />
+  <link rel="stylesheet" href="./css/walkout.css?v=20261217c" />
 </head>
 <body>
 
-  <!-- ==================== GT7 ULTRA-CLEAN TOP CINEMA BAR ==================== -->
+  <!-- ==================== ULTRA-CLEAN TOP CINEMA BAR ==================== -->
   <header class="gt-topbar-wrap">
     <div class="gt-topbar">
       <!-- Left: Brand, Team Name, Back to Map -->
       <div class="gt-topbar-left">
         <button id="navLogoHome" onclick="navigate('map')" class="gt-brand-btn">
-          <div class="gt-crest-mark">GT</div>
+          <div class="gt-crest-mark">F1</div>
           <div class="hide-mobile">
-            <div class="gt-brand-title">F1 Ultimate <span>GT7</span></div>
+            <div class="gt-brand-title">F1 Ultimate <span>Team</span></div>
           </div>
         </button>
 
@@ -40,7 +40,7 @@
         </button>
       </div>
 
-      <!-- Right: Clean GT7 Essentials Only (Level, PP, Credits, GOD, Settings) -->
+      <!-- Right: Clean Essentials Only (Level, PP, Credits, GOD, Settings) -->
       <div class="gt-topbar-right">
         <div class="gt-hud-stat hide-tablet" title="Collector Level">
           <span class="gt-hud-lbl">Lv.</span>
@@ -69,31 +69,31 @@
     </div>
   </header>
 
-  <!-- Subtle GT7-Style Now Playing Corner Credit (No controls — change music in Settings) -->
+  <!-- Subtle Now Playing Corner Credit (ONLY visible briefly on song change) -->
   <div id="gtNowPlayingCorner" class="gt-now-playing hide-mobile" aria-live="polite">
     <span class="gt-np-note">♪</span>
-    <span id="hudTrackTitle">GT7 Resort Lounge</span>
+    <span id="hudTrackTitle">Paddock Resort Lounge</span>
     <span class="gt-np-sep">—</span>
-    <span id="hudTrackArtist">Kevin MacLeod</span>
+    <span id="hudTrackArtist">Menu & World Map</span>
   </div>
 
-  <!-- ==================== VIEW 1: PHOTOREALISTIC GT7 WORLD RESORT MAP ==================== -->
+  <!-- ==================== VIEW 1: PHOTOREALISTIC F1 WORLD RESORT MAP ==================== -->
   <main id="view-map" class="gt-world-viewport">
-    <h1 class="hidden">F1 Ultimate Team — Gran Turismo 7 World Resort</h1>
+    <h1 class="hidden">F1 Ultimate Team — Paddock World Resort</h1>
 
     <!-- Living Aerial Peninsula Panorama (Ken Burns + Mouse Parallax + Sunbeam Atmosphere) -->
     <div id="mapParallaxLayer" class="gt-world-photo-layer">
-      <img src="./assets/images/world-map.jpg" alt="Gran Turismo 7 F1 World Resort" class="gt-world-photo" />
+      <img src="./assets/images/world-map.jpg" alt="F1 Ultimate Team World Resort" class="gt-world-photo" />
       <div class="gt-world-sunbeam"></div>
       <div class="gt-world-vignette"></div>
     </div>
 
     <div class="gt-world-compass hide-mobile">
-      <div class="gt-world-compass-title">Grand Valley Motorsport Resort</div>
+      <div class="gt-world-compass-title">F1 World Paddock Resort</div>
       <div class="gt-world-compass-coords">43°44'N · 07°25'E · Jasno, 24 °C</div>
     </div>
 
-    <!-- 7 Clean Gran Turismo 7 Pavilion Markers -->
+    <!-- Clean Motorsport Pavilion Markers -->
     <div class="gt-pins-layer">
       <button id="pinPacks" onclick="navigate('packs')" class="gt-pin" style="left: 15.8%; top: 53.5%; --pin-i:0">
         <div class="gt-pin-disc">
@@ -111,7 +111,7 @@
         </div>
         <div class="gt-pin-plate">
           <div class="gt-pin-title">Muzeum jezdců</div>
-          <div id="pinMuseumSub" class="gt-pin-meta">2 / 60 jezdců</div>
+          <div id="pinMuseumSub" class="gt-pin-meta">2 / 200 jezdců</div>
         </div>
       </button>
 
@@ -121,7 +121,7 @@
         </div>
         <div class="gt-pin-plate">
           <div class="gt-pin-title">Garáž &amp; Klub</div>
-          <div id="pinGarageSub" class="gt-pin-meta">OVR 75 · Chemie 0</div>
+          <div id="pinGarageSub" class="gt-pin-meta">OVR 67 · Chemie 0</div>
         </div>
       </button>
 
@@ -140,8 +140,8 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
         </div>
         <div class="gt-pin-plate">
-          <div class="gt-pin-title">GT Café</div>
-          <div id="pinCafeSub" class="gt-pin-meta">Menu 0 / 6</div>
+          <div class="gt-pin-title">Paddock Café</div>
+          <div id="pinCafeSub" class="gt-pin-meta">Úroveň 1 · 0/20</div>
         </div>
       </button>
 
@@ -210,7 +210,10 @@
 
   <!-- ==================== VIEW 2: WORLD CIRCUITS / SEZÓNA F1 ==================== -->
   <section id="view-season" class="gt-page-shell hidden">
-    <div class="gt-scapes-bg"><img src="./assets/images/world-map.jpg" alt="" /></div>
+    <div class="gt-scapes-bg season-track-bg">
+      <img id="seasonBgImg" src="./assets/tracks/bahrain.jpg" alt="" />
+      <div class="season-bg-scrim"></div>
+    </div>
     <div class="gt-container screen-enter">
       <div class="gt-header-row">
         <div>
@@ -224,12 +227,19 @@
 
       <div id="seasonCalendarStrip" class="season-strip"></div>
 
-      <div id="nextGpSpotlight" class="gt-panel gt-grid-12" style="padding:28px;align-items:center"></div>
+      <div id="nextGpSpotlight" class="wc-spotlight-shell"></div>
     </div>
   </section>
 
+  <!-- ==================== PRE-RACE CINEMATIC TRACK INTRO CUTSCENE ==================== -->
+  <div id="preRaceCutsceneOverlay" class="cutscene-overlay hidden"></div>
+
   <!-- ==================== VIEW 2B: INTERACTIVE 20-CAR GRAND PRIX (DARK TELEMETRY) ==================== -->
-  <section id="view-race" class="gt-page-shell gt-page-dark hidden" style="padding-top:68px;padding-bottom:44px">
+  <section id="view-race" class="gt-page-shell gt-page-dark hidden" style="padding-top:68px;padding-bottom:28px">
+    <div class="gt-scapes-bg race-track-bg">
+      <img id="raceBgImg" src="./assets/tracks/bahrain.jpg" alt="" />
+      <div class="race-bg-scrim"></div>
+    </div>
     <div class="gt-container screen-enter" style="display:flex;flex-direction:column;gap:14px">
       <div class="gt-race-bar">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -271,7 +281,7 @@
             </div>
           </div>
 
-          <div style="width:100%;height:395px;border-radius:6px;overflow:hidden;background:#07090e;border:1px solid rgba(255,255,255,0.08)">
+          <div style="width:100%;height:395px;border-radius:6px;overflow:hidden;background:rgba(7,9,14,0.82);border:1px solid rgba(255,255,255,0.08)">
             <canvas id="raceCanvas" style="width:100%;height:100%;display:block"></canvas>
           </div>
 
@@ -290,7 +300,7 @@
         </div>
       </div>
 
-      <div id="pitWallControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px"></div>
+      <div id="pitWallControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px"></div>
     </div>
   </section>
 
@@ -556,15 +566,15 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 8: GT CAFÉ (COLLECTOR LEVEL DÁRKY) ==================== -->
+  <!-- ==================== VIEW 8: PADDOCK CAFÉ (COLLECTOR LEVEL DÁRKY) ==================== -->
   <section id="view-cafe" class="gt-page-shell hidden">
     <div class="gt-scapes-bg"><img src="./assets/images/cafe-lounge.jpg" alt="" /></div>
     <div class="gt-container screen-enter" style="max-width:1160px">
       <div class="gt-header-row">
         <div>
-          <div class="gt-eyebrow">GT Café · Sběratelský klub</div>
-          <h2 class="gt-page-title">Gran Turismo Café</h2>
-          <p class="gt-subtitle">Za každé povýšení tvého Collector Levelu ti v GT Café čeká připravený dárek pro stáj.</p>
+          <div class="gt-eyebrow">Paddock Café · Sběratelský klub</div>
+          <h2 class="gt-page-title">Paddock Café</h2>
+          <p class="gt-subtitle">Za každé povýšení tvého Collector Levelu ti v Paddock Café čeká připravený dárek pro stáj.</p>
         </div>
         <div class="gt-panel" style="padding:12px 18px;min-width:250px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
@@ -620,15 +630,15 @@
     </div>
   </section>
 
-  <!-- ==================== GT7 BOTTOM HINT BAR ==================== -->
-  <footer class="gt-bottom-hints hide-mobile">
+  <!-- ==================== CLEAN BOTTOM SHORTCUT HINT BAR (NO EVENT COUNTDOWN / BRANDING) ==================== -->
+  <footer id="bottomHintsFooter" class="gt-bottom-hints hide-mobile">
     <div class="gt-hints-left">
       <span><kbd>ESC</kbd> Mapa resortu</span>
       <span><kbd>M</kbd> Hudba</span>
       <span><kbd>1</kbd>–<kbd>9</kbd> Pavilony · SBC · EVO</span>
     </div>
-    <div class="gt-hints-right">
-      Gran Turismo 7 × IKEA Nordic Motorsport Catalog · Live Event <b data-event-timer class="num" style="color:#ffdb00;margin-left:4px">29:59</b>
+    <div class="gt-hints-right" style="opacity:0.7">
+      FIA Formula 1 Ultimate Team · Paddock Edition
     </div>
   </footer>
 
@@ -647,7 +657,7 @@
     <div id="walkoutShockwave" class="wk-shockwave" aria-hidden="true"></div>
 
     <div id="vaultDoorL" class="vault-door vault-door-left hidden">
-      <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:0.26em;color:rgba(212,175,55,0.45)">GT7</div>
+      <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:0.26em;color:rgba(212,175,55,0.45)">F1</div>
     </div>
     <div id="vaultDoorR" class="vault-door vault-door-right hidden">
       <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:0.26em;color:rgba(212,175,55,0.45)">ICON</div>
@@ -678,15 +688,16 @@
   </div>
 
   <!-- Ordered Scripts -->
-  <script src="./js/data.js?v=20261217b"></script>
-  <script src="./js/portraits.js?v=20261217b"></script>
-  <script src="./js/pack-art.js?v=20261217b"></script>
-  <script src="./js/event-art.js?v=20261217b"></script>
-  <script src="./js/audio.js?v=20261217b"></script>
-  <script src="./js/cards.js?v=20261217b"></script>
-  <script src="./js/walkout.js?v=20261217b"></script>
-  <script src="./js/fut-modes.js?v=20261217b"></script>
-  <script src="./js/race.js?v=20261217b"></script>
-  <script src="./js/app.js?v=20261217b"></script>
+  <script src="./js/data.js?v=20261217c"></script>
+  <script src="./js/portraits.js?v=20261217c"></script>
+  <script src="./js/pack-art.js?v=20261217c"></script>
+  <script src="./js/event-art.js?v=20261217c"></script>
+  <script src="./js/track-art.js?v=20261217c"></script>
+  <script src="./js/audio.js?v=20261217c"></script>
+  <script src="./js/cards.js?v=20261217c"></script>
+  <script src="./js/walkout.js?v=20261217c"></script>
+  <script src="./js/fut-modes.js?v=20261217c"></script>
+  <script src="./js/race.js?v=20261217c"></script>
+  <script src="./js/app.js?v=20261217c"></script>
 </body>
 </html>

@@ -322,7 +322,7 @@ const PACKS = [
   },
   {
     id: 'icon',
-    name: 'GT7 Golden Vault ICON',
+    name: 'F1 Golden Vault ICON',
     czSub: 'Síň slávy 1950–2026',
     price: 135000,
     count: 1,
@@ -338,21 +338,21 @@ const PACKS = [
 const DIFFICULTIES = {
   amateur: { id: 'amateur', name: 'Amateur', peppers: 1, aiBonus: -1.2, aiErs: false, rewardMult: 0.85, desc: 'Mírnější tempo soupeřů pro rozjezd nové stáje.' },
   pro:     { id: 'pro',     name: 'Pro',     peppers: 2, aiBonus: 2.4,  aiErs: true,  rewardMult: 1.25, desc: 'Autentické tempo FIA F1. Soupeři využívají ERS i strategii pneumatik.' },
-  legend:  { id: 'legend',  name: 'GT Master', peppers: 3, aiBonus: 5.4, aiErs: true, rewardMult: 1.75, desc: 'Neúprosné mistrovské tempo, agresivní undercuty a trestání chyb.' }
+  legend:  { id: 'legend',  name: 'FIA Master', peppers: 3, aiBonus: 5.4, aiErs: true, rewardMult: 1.75, desc: 'Neúprosné mistrovské tempo, agresivní undercuty a trestání chyb.' }
 };
 
 const SEASON_CALENDAR = [
-  { id:'bahrain', name:'GP Bahrajnu', track:'Sakhir International', nat:'BHR', type:'Vyvážený noční okruh', idealAero:5, idealSusp:6, laps:10, rainChance:0.05, reward:4200, color:'#e10600', pts:[[0.15,0.82],[0.82,0.82],[0.88,0.68],[0.62,0.58],[0.78,0.42],[0.55,0.22],[0.38,0.36],[0.24,0.20],[0.12,0.45]] },
-  { id:'imola', name:'GP Emilia Romagna', track:'Autodromo Enzo e Dino Ferrari', nat:'ITA', type:'Technický klasický okruh', idealAero:7, idealSusp:6, laps:10, rainChance:0.25, reward:4800, color:'#10b981', pts:[[0.14,0.72],[0.45,0.78],[0.78,0.72],[0.90,0.50],[0.72,0.32],[0.48,0.22],[0.26,0.34],[0.16,0.52]] },
-  { id:'monaco', name:'GP Monaka', track:'Circuit de Monaco', nat:'MON', type:'Maximální přítlak / Ulice', idealAero:10, idealSusp:4, laps:12, rainChance:0.20, reward:6200, color:'#d4af37', pts:[[0.16,0.76],[0.48,0.78],[0.72,0.66],[0.88,0.72],[0.90,0.46],[0.74,0.38],[0.76,0.20],[0.48,0.18],[0.42,0.38],[0.22,0.30],[0.12,0.52]] },
-  { id:'silverstone', name:'GP Velké Británie', track:'Silverstone Circuit', nat:'GBR', type:'Rychlé aero pasáže', idealAero:6, idealSusp:7, laps:10, rainChance:0.45, reward:5800, color:'#2563eb', pts:[[0.20,0.82],[0.65,0.82],[0.85,0.68],[0.80,0.45],[0.62,0.48],[0.55,0.26],[0.75,0.18],[0.35,0.16],[0.18,0.34],[0.28,0.55],[0.12,0.68]] },
-  { id:'spa', name:'GP Belgie', track:'Spa-Francorchamps', nat:'BEL', type:'Ardeny / Vysoké riziko deště', idealAero:4, idealSusp:4, laps:10, rainChance:0.65, reward:6500, color:'#f59e0b', pts:[[0.16,0.82],[0.45,0.78],[0.78,0.84],[0.90,0.62],[0.72,0.44],[0.82,0.22],[0.52,0.16],[0.32,0.32],[0.22,0.20],[0.12,0.48]] },
-  { id:'monza', name:'GP Itálie', track:'Autodromo Nazionale Monza', nat:'ITA', type:'Chrám rychlosti (Nízký přítlak)', idealAero:1, idealSusp:8, laps:10, rainChance:0.10, reward:6800, color:'#dc2626', pts:[[0.14,0.78],[0.86,0.78],[0.91,0.68],[0.85,0.55],[0.62,0.52],[0.54,0.28],[0.38,0.20],[0.20,0.28],[0.15,0.52],[0.10,0.68]] },
-  { id:'singapore', name:'GP Singapuru', track:'Marina Bay Street Circuit', nat:'SGP', type:'Noční ulice / Vysoký přítlak', idealAero:9, idealSusp:5, laps:12, rainChance:0.30, reward:7400, color:'#0284c7', pts:[[0.16,0.78],[0.52,0.82],[0.84,0.74],[0.88,0.48],[0.68,0.42],[0.76,0.22],[0.44,0.18],[0.28,0.36],[0.14,0.28],[0.12,0.56]] },
-  { id:'suzuka', name:'GP Japonska', track:'Suzuka International', nat:'JPN', type:'Technická osmička', idealAero:8, idealSusp:7, laps:10, rainChance:0.35, reward:8000, color:'#e10600', pts:[[0.14,0.75],[0.45,0.75],[0.62,0.52],[0.86,0.48],[0.90,0.26],[0.68,0.20],[0.50,0.38],[0.32,0.22],[0.12,0.32],[0.24,0.55]] },
-  { id:'interlagos', name:'GP Brazílie', track:'Autódromo José Carlos Pace', nat:'BRA', type:'Proměnlivé klima / Převýšení', idealAero:6, idealSusp:5, laps:10, rainChance:0.55, reward:8800, color:'#10b981', pts:[[0.18,0.78],[0.72,0.82],[0.88,0.62],[0.70,0.46],[0.52,0.58],[0.42,0.34],[0.64,0.20],[0.32,0.18],[0.14,0.44]] },
-  { id:'abudhabi', name:'GP Abú Zabí', track:'Yas Marina Circuit', nat:'UAE', type:'Velké finále šampionátu', idealAero:5, idealSusp:7, laps:12, rainChance:0.02, reward:13500, color:'#d4af37', pts:[[0.14,0.78],[0.68,0.82],[0.88,0.66],[0.76,0.44],[0.86,0.24],[0.52,0.18],[0.38,0.42],[0.20,0.26],[0.12,0.52]] }
-];
+  {"id": "bahrain", "code": "SAK", "estYear": 2004, "name": "GP Bahrajnu", "track": "Bahrain International Circuit", "location": "Sakhir, Bahrajn", "nat": "BHR", "type": "Pouštní noční okruh · Tvrdé brzdné zóny", "idealAero": 5, "idealSusp": 6, "laps": 10, "rainChance": 0.05, "reward": 4200, "color": "#e10600", "lengthKm": "5.412 km", "corners": 15, "drsZones": 3, "firstGp": 2004, "topSpeed": "329 km/h", "lapRecord": "1:31.447 · P. de la Rosa (2005)", "funFact": "Přestože leží uprostřed pouště, v roce 2014 se tu jelo poprvé pod 495 stožáry umělého osvětlení a samotný asfalt je před závodem postřikován proti navátému písku.", "pts": [[0.14, 0.82], [0.44, 0.82], [0.72, 0.82], [0.74, 0.72], [0.58, 0.7], [0.6, 0.56], [0.82, 0.62], [0.9, 0.48], [0.86, 0.26], [0.72, 0.22], [0.68, 0.38], [0.54, 0.36], [0.52, 0.2], [0.32, 0.18], [0.22, 0.28], [0.32, 0.44], [0.24, 0.54], [0.12, 0.66], [0.12, 0.76]]},
+  {"id": "imola", "code": "IMO", "estYear": 1953, "name": "GP Emilia Romagna", "track": "Autodromo Enzo e Dino Ferrari", "location": "Imola, Itálie", "nat": "ITA", "type": "Klasický technický okruh · Štěrk za obrubníky", "idealAero": 7, "idealSusp": 6, "laps": 10, "rainChance": 0.25, "reward": 4800, "color": "#10b981", "lengthKm": "4.909 km", "corners": 19, "drsZones": 1, "firstGp": 1980, "topSpeed": "324 km/h", "lapRecord": "1:15.484 · L. Hamilton (2020)", "funFact": "Imola je jedním z mála okruhů F1, na kterém se jezdí proti směru hodinových ručiček. Zatáčky Tamburello, Piratella a Acque Minerali neodpouštějí jedinou chybu.", "pts": [[0.2, 0.74], [0.44, 0.76], [0.62, 0.8], [0.72, 0.72], [0.82, 0.72], [0.88, 0.58], [0.86, 0.42], [0.76, 0.34], [0.66, 0.22], [0.54, 0.26], [0.52, 0.38], [0.4, 0.22], [0.26, 0.24], [0.18, 0.34], [0.16, 0.48], [0.12, 0.62], [0.14, 0.72]]},
+  {"id": "monaco", "code": "MCO", "estYear": 1929, "name": "GP Monaka", "track": "Circuit de Monaco", "location": "Monte Carlo, Monako", "nat": "MON", "type": "Maximální přítlak · Úzké městské uličky", "idealAero": 10, "idealSusp": 4, "laps": 12, "rainChance": 0.2, "reward": 6200, "color": "#d4af37", "lengthKm": "3.337 km", "corners": 19, "drsZones": 1, "firstGp": 1950, "topSpeed": "290 km/h", "lapRecord": "1:12.909 · L. Hamilton (2021)", "funFact": "Nejkratší a nejpomalejší zatáčka celé sezóny — vlásenka Fairmont se jede rychlostí pouhých 48 km/h. Monoposty zde mají speciálně upravený rejd řízení.", "pts": [[0.18, 0.62], [0.38, 0.64], [0.46, 0.54], [0.52, 0.36], [0.62, 0.22], [0.76, 0.2], [0.84, 0.3], [0.74, 0.38], [0.89, 0.42], [0.89, 0.52], [0.76, 0.48], [0.82, 0.64], [0.7, 0.74], [0.52, 0.74], [0.44, 0.68], [0.38, 0.78], [0.28, 0.78], [0.22, 0.71], [0.16, 0.82], [0.1, 0.74], [0.11, 0.61]]},
+  {"id": "silverstone", "code": "SIL", "estYear": 1948, "name": "GP Velké Británie", "track": "Silverstone Circuit", "location": "Northamptonshire, Velká Británie", "nat": "GBR", "type": "Vysokorychlostní aero pasáže · Maggotts & Becketts", "idealAero": 6, "idealSusp": 7, "laps": 10, "rainChance": 0.45, "reward": 5800, "color": "#2563eb", "lengthKm": "5.891 km", "corners": 18, "drsZones": 2, "firstGp": 1950, "topSpeed": "331 km/h", "lapRecord": "1:27.097 · M. Verstappen (2020)", "funFact": "V Silverstonu odstartoval 13. května 1950 historicky úplně první mistrovský závod Formule 1 na betonových ranvejích bývalého letiště RAF.", "pts": [[0.24, 0.82], [0.44, 0.82], [0.54, 0.74], [0.42, 0.65], [0.32, 0.54], [0.22, 0.44], [0.22, 0.28], [0.36, 0.2], [0.56, 0.22], [0.74, 0.18], [0.88, 0.24], [0.88, 0.36], [0.76, 0.42], [0.86, 0.54], [0.82, 0.7], [0.68, 0.78], [0.6, 0.84], [0.42, 0.84]]},
+  {"id": "spa", "code": "SPA", "estYear": 1921, "name": "GP Belgie", "track": "Circuit de Spa-Francorchamps", "location": "Stavelot, Ardeny, Belgie", "nat": "BEL", "type": "Nejdelší okruh F1 · Eau Rouge & Ardenské klima", "idealAero": 4, "idealSusp": 4, "laps": 10, "rainChance": 0.65, "reward": 6500, "color": "#f59e0b", "lengthKm": "7.004 km", "corners": 19, "drsZones": 2, "firstGp": 1950, "topSpeed": "342 km/h", "lapRecord": "1:44.701 · S. Pérez (2024)", "funFact": "Sedmikilometrový okruh v Ardenách má vlastní mikroklima — často prší pouze v zatáčce Les Combes nebo Blanchimont, zatímco na startovní rovince svítí slunce.", "pts": [[0.24, 0.46], [0.14, 0.52], [0.22, 0.68], [0.34, 0.64], [0.56, 0.74], [0.78, 0.82], [0.86, 0.72], [0.88, 0.58], [0.74, 0.56], [0.68, 0.44], [0.78, 0.34], [0.86, 0.22], [0.66, 0.18], [0.52, 0.24], [0.36, 0.28], [0.22, 0.34], [0.16, 0.4], [0.22, 0.42]]},
+  {"id": "monza", "code": "MNZ", "estYear": 1922, "name": "GP Itálie", "track": "Autodromo Nazionale Monza", "location": "Monza, Královský park, Itálie", "nat": "ITA", "type": "Chrám rychlosti · Extrémně nízký přítlak", "idealAero": 1, "idealSusp": 8, "laps": 10, "rainChance": 0.1, "reward": 6800, "color": "#dc2626", "lengthKm": "5.793 km", "corners": 11, "drsZones": 2, "firstGp": 1950, "topSpeed": "355 km/h", "lapRecord": "1:21.046 · R. Barrichello (2004)", "funFact": "Na 80 % délky kola se v Monze jede na plný plyn. Křídla monopostů jsou tenká jako žiletka a maximální rychlost běžně přesahuje 350 km/h.", "pts": [[0.14, 0.78], [0.46, 0.78], [0.76, 0.78], [0.82, 0.78], [0.84, 0.68], [0.9, 0.52], [0.84, 0.4], [0.72, 0.44], [0.68, 0.32], [0.56, 0.2], [0.42, 0.22], [0.36, 0.38], [0.32, 0.5], [0.26, 0.48], [0.22, 0.58], [0.14, 0.66], [0.1, 0.74]]},
+  {"id": "singapore", "code": "SIN", "estYear": 2008, "name": "GP Singapuru", "track": "Marina Bay Street Circuit", "location": "Marina Bay, Singapur", "nat": "SGP", "type": "Noční městský závod pod 1 600 reflektory", "idealAero": 9, "idealSusp": 5, "laps": 12, "rainChance": 0.3, "reward": 7400, "color": "#0284c7", "lengthKm": "4.940 km", "corners": 19, "drsZones": 4, "firstGp": 2008, "topSpeed": "318 km/h", "lapRecord": "1:34.486 · D. Ricciardo (2024)", "funFact": "Nejnáročnější závod pro lidské tělo v celém roce: vlhkost přes 80 % a teplota v kokpitu přesahující 55 °C stojí piloty až 3 kg tělesné hmotnosti.", "pts": [[0.18, 0.74], [0.44, 0.78], [0.54, 0.72], [0.64, 0.8], [0.8, 0.78], [0.86, 0.62], [0.88, 0.42], [0.78, 0.28], [0.64, 0.2], [0.5, 0.26], [0.42, 0.2], [0.28, 0.28], [0.32, 0.42], [0.2, 0.42], [0.14, 0.54], [0.12, 0.68]]},
+  {"id": "suzuka", "code": "SUZ", "estYear": 1962, "name": "GP Japonska", "track": "Suzuka International Racing Course", "location": "Suzuka, prefektura Mie, Japonsko", "nat": "JPN", "type": "Unikátní osmička s nadjezdem · Esíčka & 130R", "idealAero": 8, "idealSusp": 7, "laps": 10, "rainChance": 0.35, "reward": 8000, "color": "#e10600", "lengthKm": "5.807 km", "corners": 18, "drsZones": 1, "firstGp": 1987, "topSpeed": "330 km/h", "lapRecord": "1:30.983 · L. Hamilton (2019)", "funFact": "Jediný okruh Formule 1 ve tvaru osmičky, který navrhl John Hugenholtz původně jako testovací trať značky Honda. Zatáčka 130R se projíždí s přetížením 5G na plný plyn.", "pts": [[0.54, 0.68], [0.78, 0.74], [0.89, 0.66], [0.88, 0.52], [0.76, 0.5], [0.74, 0.38], [0.64, 0.38], [0.6, 0.26], [0.5, 0.2], [0.4, 0.24], [0.44, 0.36], [0.34, 0.44], [0.3, 0.56], [0.16, 0.5], [0.1, 0.34], [0.18, 0.22], [0.34, 0.34], [0.46, 0.46], [0.58, 0.56], [0.6, 0.74], [0.49, 0.72]]},
+  {"id": "interlagos", "code": "INT", "estYear": 1940, "name": "GP Brazílie", "track": "Autódromo José Carlos Pace", "location": "Interlagos, São Paulo, Brazílie", "nat": "BRA", "type": "Převýšení 43 m · Esíčko Ayrtona Senny", "idealAero": 6, "idealSusp": 5, "laps": 10, "rainChance": 0.55, "reward": 8800, "color": "#10b981", "lengthKm": "4.309 km", "corners": 15, "drsZones": 2, "firstGp": 1973, "topSpeed": "334 km/h", "lapRecord": "1:10.540 · V. Bottas (2018)", "funFact": "Interlagos znamená v portugalštině „Mezi jezery“. Okruh v nadmořské výšce téměř 800 metrů pravidelně přináší nejšílenější dešťové obraty a bitvy o titul až do posledního kola.", "pts": [[0.22, 0.78], [0.14, 0.58], [0.14, 0.42], [0.24, 0.48], [0.22, 0.28], [0.34, 0.2], [0.6, 0.18], [0.84, 0.24], [0.88, 0.4], [0.76, 0.48], [0.62, 0.4], [0.56, 0.54], [0.68, 0.66], [0.5, 0.68], [0.44, 0.54], [0.36, 0.68], [0.54, 0.82], [0.38, 0.84]]},
+  {"id": "abudhabi", "code": "YAS", "estYear": 2009, "name": "GP Abú Zabí", "track": "Yas Marina Circuit", "location": "Ostrov Yas, Abú Zabí, SAE", "nat": "UAE", "type": "Soumračné velké finále · Podjezd pod hotelem Yas", "idealAero": 5, "idealSusp": 7, "laps": 12, "rainChance": 0.02, "reward": 13500, "color": "#d4af37", "lengthKm": "5.281 km", "corners": 16, "drsZones": 2, "firstGp": 2009, "topSpeed": "335 km/h", "lapRecord": "1:25.637 · K. Magnussen (2024)", "funFact": "Jediný závod F1, který startuje za denního světla a končí pod umělým osvětlením noci — navíc výjezd z boxové uličky vede unikátním podzemním tunelem pod první zatáčkou.", "pts": [[0.18, 0.76], [0.48, 0.78], [0.58, 0.64], [0.68, 0.52], [0.84, 0.58], [0.88, 0.44], [0.76, 0.34], [0.54, 0.24], [0.26, 0.18], [0.14, 0.26], [0.24, 0.42], [0.14, 0.56], [0.26, 0.64], [0.12, 0.72]]}
+]
 
 const RIVAL_TEAMS = [
   { id:'redbull', name:'Oracle Red Bull Racing', color:'#1d4ed8', carBonus:4.2, drivers:['ver','law'] },
@@ -371,7 +371,7 @@ const LIVERIES = [
   { id:'jps', name:'Lotus Heritage Black & Gold', primary:'#111318', secondary:'#d4af37', accent:'#f5d77f', wheel:'#d4af37' },
   { id:'silver', name:'Silberpfeil AMG', primary:'#cbd5e1', secondary:'#14b8a6', accent:'#0f172a', wheel:'#14b8a6' },
   { id:'papaya', name:'Woking Papaya Carbon', primary:'#f97316', secondary:'#141821', accent:'#38bdf8', wheel:'#f97316' },
-  { id:'gtblue', name:'Gran Turismo Racing Blue', primary:'#1e3a8a', secondary:'#e2e8f0', accent:'#e10600', wheel:'#38bdf8' },
+  { id:'gtblue', name:'Paddock Factory Racing Blue', primary:'#1e3a8a', secondary:'#e2e8f0', accent:'#e10600', wheel:'#38bdf8' },
   { id:'brg', name:'British Racing Green', primary:'#064e3b', secondary:'#d4af37', accent:'#090d14', wheel:'#a3e635' },
   { id:'weiss', name:'Suzuka Championship White', primary:'#f1f5f9', secondary:'#dc2626', accent:'#111827', wheel:'#dc2626' },
   { id:'navy', name:'Milton Keynes Matte Navy', primary:'#172554', secondary:'#facc15', accent:'#e10600', wheel:'#ef4444' }
@@ -466,7 +466,7 @@ const LIVE_EVENTS = [
     titleFont: "'Cormorant Garamond', Georgia, serif",
     accent: '#15803d',
     pinBg: '#064e3b',
-    bonusText: '2× XP do GT Café',
+    bonusText: '2× XP do Paddock Café',
     raceCreditMult: 1.15,
     raceXpMult: 2.0,
     poolDesc: 'Všichni britští piloti napříč historií (Hamilton, Clark, Stewart, Graham Hill, Surtees, Mansell, Hunt, Brundle, Chilton, Bearman…).',
@@ -654,7 +654,7 @@ const EVOLUTIONS = [
   {
     id: 'evo_rain_master',
     code: 'EVO-02',
-    name: 'Monako Rain Master Lab',
+    name: 'Wet-Track Master Lab',
     cost: 4000,
     maxBaseOvr: 86,
     racesRequired: 2,
@@ -675,7 +675,7 @@ const EVOLUTIONS = [
   }
 ];
 
-/* ==================== GT CAFÉ COLLECTOR LEVEL GIFTS (20 LEVELS) ==================== */
+/* ==================== PADDOCK CAFÉ COLLECTOR LEVEL GIFTS (20 LEVELS) ==================== */
 const CAFE_LEVEL_REWARDS = [
   { level: 2,  title: 'Uvítací grant',          label: '3 500 Cr.',               type: 'credits', amount: 3500 },
   { level: 3,  title: 'Skauting balíček',       label: 'Challenger Pack',         type: 'pack',    packId: 'bronze' },
@@ -690,13 +690,13 @@ const CAFE_LEVEL_REWARDS = [
   { level: 12, title: 'Edice šampionů',         label: 'Paddock Gold Rare',       type: 'pack',    packId: 'gold' },
   { level: 13, title: 'Hvězdný výběr',          label: '87+ Player Pick (1/3)',   type: 'pick',    minOvr: 87 },
   { level: 14, title: 'Prémie Scuderie',        label: '20 000 Cr.',              type: 'credits', amount: 20000 },
-  { level: 15, title: 'Dar kurátora GT Café',   label: 'Motorsport HERO Pack',    type: 'pack',    packId: 'hero' },
+  { level: 15, title: 'Dar kurátora Paddock Café',   label: 'Motorsport HERO Pack',    type: 'pack',    packId: 'hero' },
   { level: 16, title: 'Rozpočet továrního týmu',label: '25 000 Cr.',              type: 'credits', amount: 25000 },
   { level: 17, title: 'Výběr mistrů světa',     label: '88+ Player Pick (1/3)',   type: 'pick',    minOvr: 88 },
   { level: 18, title: 'Kultovní edice',         label: 'Motorsport HERO Pack',    type: 'pack',    packId: 'hero' },
   { level: 19, title: 'Zlatá rezerva FIA',      label: '35 000 Cr.',              type: 'credits', amount: 35000 },
   { level: 20, title: 'Královský výběr legend', label: '90+ Player Pick (1/3)',   type: 'pick',    minOvr: 90 },
-  { level: 21, title: 'Poklad Síně slávy',      label: 'GT7 Golden Vault ICON',   type: 'pack',    packId: 'icon' }
+  { level: 21, title: 'Poklad Síně slávy',      label: 'F1 Golden Vault ICON',   type: 'pack',    packId: 'icon' }
 ];
 
 /* ==================== PERSISTENT STATE WITH FULL DUPLICATE INVENTORY ==================== */

@@ -368,7 +368,7 @@ function renderFoilPackGraphic(pack, large = false) {
           </div>
         ` : ''}
         <div class="foil-pouch-label">
-          <div class="foil-pouch-series">FIA F1 × GT7</div>
+          <div class="foil-pouch-series">FIA F1 × ULTIMATE</div>
           <div class="foil-pouch-title">${pack.name}</div>
           <div class="foil-pouch-count">${pack.count}× ${pack.count === 1 ? 'MISTROVSKÁ KARTA' : 'SBĚRATELSKÉ KARTY'}</div>
         </div>
@@ -377,3 +377,75 @@ function renderFoilPackGraphic(pack, large = false) {
     </div>
   `;
 }
+
+/* ==================== CIRCUIT PHOTO, SMOOTH SPLINE & EMBLEM HELPERS ==================== */
+function getTrackBgPhoto(gpId) {
+  if (typeof TRACK_BG_ART !== 'undefined' && TRACK_BG_ART[gpId]) {
+    return TRACK_BG_ART[gpId];
+  }
+  return `./assets/tracks/${gpId}.jpg`;
+}
+
+function getCatmullPt(pts, t) {
+  const n = pts.length;
+  const w = ((t % 1) + 1) % 1;
+  const s = w * n;
+  const i = Math.floor(s);
+  const f = s - i;
+  const p0 = pts[(i - 1 + n) % n];
+  const p1 = pts[i % n];
+  const p2 = pts[(i + 1) % n];
+  const p3 = pts[(i + 2) % n];
+  const f2 = f * f;
+  const f3 = f2 * f;
+  return [
+    0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * f + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * f2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * f3),
+    0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * f + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * f2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * f3)
+  ];
+}
+
+function getSmoothCircuitSvgPath(pts, w = 260, h = 150, pad = 16, samples = 180) {
+  if (!pts || !pts.length) return '';
+  const iw = w - pad * 2;
+  const ih = h - pad * 2;
+  let d = '';
+  for (let i = 0; i <= samples; i++) {
+    const [nx, ny] = getCatmullPt(pts, i / samples);
+    const x = (pad + nx * iw).toFixed(1);
+    const y = (pad + ny * ih).toFixed(1);
+    d += (i === 0 ? `M${x},${y}` : ` L${x},${y}`);
+  }
+  return d + ' Z';
+}
+
+function renderCircuitLogoSVG(gp, size = 76) {
+  const miniPath = getSmoothCircuitSvgPath(gp.pts, 100, 74, 18, 90);
+  const accent = gp.color || '#e10600';
+  const uid = `circLogo_${gp.id}_${Math.floor(Math.random() * 10000)}`;
+  return `
+    <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="display:block;flex-shrink:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.45))">
+      <defs>
+        <linearGradient id="${uid}_rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="45%" stop-color="#94a3b8"/>
+          <stop offset="100%" stop-color="#334155"/>
+        </linearGradient>
+        <radialGradient id="${uid}_bg" cx="50%" cy="38%" r="65%">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="100%" stop-color="#090c14"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="url(#${uid}_bg)" stroke="url(#${uid}_rim)" stroke-width="3.5"/>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="${accent}" stroke-width="2.2" stroke-dasharray="14 4 4 4" opacity="0.9"/>
+      <path d="M22,26 A45,45 0 0,1 98,26" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+      <text x="60" y="23" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="8.5" letter-spacing="2.2" fill="rgba(255,255,255,0.72)">EST. ${gp.estYear || 1950}</text>
+      <g transform="translate(10, 21)">
+        <path d="${miniPath}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5.5" stroke-linejoin="round"/>
+        <path d="${miniPath}" fill="none" stroke="${accent}" stroke-width="2.6" stroke-linejoin="round"/>
+      </g>
+      <rect x="28" y="83" width="64" height="19" rx="9.5" fill="${accent}"/>
+      <text x="60" y="96" text-anchor="middle" font-family="Oswald,Inter,sans-serif" font-weight="800" font-size="12.5" letter-spacing="1.6" fill="#ffffff">${gp.code || gp.id.slice(0,3).toUpperCase()}</text>
+    </svg>
+  `;
+}
+

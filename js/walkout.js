@@ -52,7 +52,7 @@ function openPack(packId) {
     state.freePacks--;
     packMeta = {
       id: 'welcome',
-      name: 'GT7 Starter Bonus Pack',
+      name: 'F1 Starter Bonus Pack',
       count: 3,
       img: './assets/images/pack-silver.png',
       foilBg: 'linear-gradient(155deg, #94a3b8 0%, #1e293b 55%, #cbd5e1 100%)',
@@ -316,7 +316,7 @@ function playWalkoutSequence(session) {
 
     stage.innerHTML = `
       <div class="wk-clue-card">
-        <div class="wk-clue-kicker" style="color:#f5d77f">GT7 GOLDEN VAULT · DETEKOVÁNA LEGENDA</div>
+        <div class="wk-clue-kicker" style="color:#f5d77f">F1 GOLDEN VAULT · DETEKOVÁNA LEGENDA</div>
       </div>
     `;
 
@@ -407,7 +407,7 @@ function playWalkoutSequence(session) {
       SoundFX.iconFanfare();
       SoundFX.stadiumRoar();
       burstWalkoutSparks(gold, 95);
-      renderWalkoutHeroShowcase(session, best, 'GT7 ICON · SÍŇ SLÁVY', gold, true);
+      renderWalkoutHeroShowcase(session, best, 'F1 ICON · SÍŇ SLÁVY', gold, true);
     });
     return;
   }
