@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="F1 Ultimate Team — Gran Turismo 7 Edition. Sběratelské karty 60 legend Formule 1, fotorealistický GT7 World Resort, tuning monopostu a šampionát FIA." />
+  <title>F1 Ultimate Team — Gran Turismo 7 Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111318'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='25' fill='%23ffffff'%3EGT%3C/text%3E%3Crect x='10' y='50' width='44' height='4' fill='%23e10600'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/walkout.css" />
+</head>
+<body>
+
+  <!-- ==================== GT7 ULTRA-CLEAN TOP CINEMA BAR ==================== -->
+  <header class="gt-topbar-wrap">
+    <div class="gt-topbar">
+      <!-- Left: Brand, Team Name, Back to Map -->
+      <div class="gt-topbar-left">
+        <button id="navLogoHome" onclick="navigate('map')" class="gt-brand-btn">
+          <div class="gt-crest-mark">GT</div>
+          <div class="hide-mobile">
+            <div class="gt-brand-title">F1 Ultimate <span>GT7</span></div>
+          </div>
+        </button>
+
+        <div class="gt-divider-v hide-tablet"></div>
+
+        <button id="btnTeamName" onclick="openTeamNameModal()" class="gt-hud-item hide-tablet" title="Přejmenovat stáj">
+          <span id="hudTeamColorDot" class="gt-team-dot"></span>
+          <span id="hudTeamName">Scuderia Praha GT</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+
+        <button id="btnBackToMap" onclick="navigate('map')" class="gt-btn-back hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Mapa resortu</span>
+        </button>
+      </div>
+
+      <!-- Right: Clean GT7 Essentials Only (Level, PP, Credits, GOD, Settings) -->
+      <div class="gt-topbar-right">
+        <div class="gt-hud-stat hide-tablet" title="Collector Level">
+          <span class="gt-hud-lbl">Lv.</span>
+          <b id="hudLevel" class="num">1</b>
+          <div class="gt-xp-track"><div id="hudXpBar" class="gt-xp-fill" style="width:25%"></div></div>
+        </div>
+
+        <button onclick="navigate('tuning')" class="gt-hud-stat" title="Performance Points — Tuning Shop">
+          <span class="gt-hud-lbl">PP</span>
+          <b id="hudPP" class="num">700.00</b>
+        </button>
+
+        <div class="gt-hud-credits" title="Kredity">
+          <span class="gt-hud-lbl">Cr.</span>
+          <b id="hudCredits" class="num">4 500</b>
+        </div>
+
+        <button id="btnGodMode" onclick="openGodModeModal()" class="gt-hud-stat" title="God Mode & Test Walkoutů" style="border:1px solid rgba(255,219,0,0.35);color:#ffdb00;font-weight:700;font-size:11px;letter-spacing:0.06em">
+          GOD
+        </button>
+
+        <button id="btnSystemSettings" onclick="openSettingsModal()" class="gt-icon-btn" title="Nastavení a hudba">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle GT7-Style Now Playing Corner Credit (No controls — change music in Settings) -->
+  <div id="gtNowPlayingCorner" class="gt-now-playing hide-mobile" aria-live="polite">
+    <span class="gt-np-note">♪</span>
+    <span id="hudTrackTitle">GT7 Resort Lounge</span>
+    <span class="gt-np-sep">—</span>
+    <span id="hudTrackArtist">Kevin MacLeod</span>
+  </div>
+
+  <!-- ==================== VIEW 1: PHOTOREALISTIC GT7 WORLD RESORT MAP ==================== -->
+  <main id="view-map" class="gt-world-viewport">
+    <h1 class="hidden">F1 Ultimate Team — Gran Turismo 7 World Resort</h1>
+
+    <!-- Living Aerial Peninsula Panorama (Ken Burns + Mouse Parallax + Sunbeam Atmosphere) -->
+    <div id="mapParallaxLayer" class="gt-world-photo-layer">
+      <img src="./assets/images/world-map.jpg" alt="Gran Turismo 7 F1 World Resort" class="gt-world-photo" />
+      <div class="gt-world-sunbeam"></div>
+      <div class="gt-world-vignette"></div>
+    </div>
+
+    <div class="gt-world-compass hide-mobile">
+      <div class="gt-world-compass-title">Grand Valley Motorsport Resort</div>
+      <div class="gt-world-compass-coords">43°44'N · 07°25'E · Jasno, 24 °C</div>
+    </div>
+
+    <!-- 7 Clean Gran Turismo 7 Pavilion Markers -->
+    <div class="gt-pins-layer">
+      <button id="pinPacks" onclick="navigate('packs')" class="gt-pin" style="left: 15.8%; top: 53.5%; --pin-i:0">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M9 13h6"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">Brand Central</div>
+          <div id="pinPackSub" class="gt-pin-meta alert">1× Balíček zdarma</div>
+        </div>
+      </button>
+
+      <button id="pinMuseum" onclick="navigate('museum')" class="gt-pin" style="left: 36.5%; top: 35.8%; --pin-i:1">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">Muzeum jezdců</div>
+          <div id="pinMuseumSub" class="gt-pin-meta">2 / 60 jezdců</div>
+        </div>
+      </button>
+
+      <button id="pinGarage" onclick="navigate('garage')" class="gt-pin" style="left: 37.8%; top: 58.2%; --pin-i:2">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">Garáž &amp; Klub</div>
+          <div id="pinGarageSub" class="gt-pin-meta">OVR 75 · Chemie 0</div>
+        </div>
+      </button>
+
+      <button id="pinStandings" onclick="navigate('standings')" class="gt-pin" style="left: 59.8%; top: 28.5%; --pin-i:3">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">Šampionát FIA</div>
+          <div id="pinStandingsSub" class="gt-pin-meta">WCC #10 · 0 b.</div>
+        </div>
+      </button>
+
+      <button id="pinCafe" onclick="navigate('cafe')" class="gt-pin" style="left: 84.5%; top: 40.5%; --pin-i:4">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">GT Café</div>
+          <div id="pinCafeSub" class="gt-pin-meta">Menu 0 / 6</div>
+        </div>
+      </button>
+
+      <button id="pinTuning" onclick="navigate('tuning')" class="gt-pin" style="left: 75.2%; top: 53.2%; --pin-i:5">
+        <div class="gt-pin-disc">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">Tuning Shop</div>
+          <div id="pinTuningSub" class="gt-pin-meta">PP 700.00</div>
+        </div>
+      </button>
+
+      <button id="pinSbc" onclick="navigate('sbc')" class="gt-pin" style="left: 20.8%; top: 72.8%; --pin-i:6">
+        <div class="gt-pin-disc">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">SBC Výzvy</div>
+          <div id="pinSbcSub" class="gt-pin-meta">5 výzev · Picky</div>
+        </div>
+      </button>
+
+      <button id="pinEvo" onclick="navigate('evo')" class="gt-pin" style="left: 82.2%; top: 69.5%; --pin-i:7">
+        <div class="gt-pin-disc">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">EVO Lab</div>
+          <div id="pinEvoSub" class="gt-pin-meta">Vylepši jezdce</div>
+        </div>
+      </button>
+
+      <button id="pinSeason" onclick="navigate('season')" class="gt-pin gt-pin-featured" style="left: 56.5%; top: 71.5%; --pin-i:8">
+        <div class="gt-pin-disc">
+          <div class="gt-pulse-ring"></div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </div>
+        <div class="gt-pin-plate">
+          <div class="gt-pin-title">World Circuits · F1</div>
+          <div id="pinSeasonSub" class="gt-pin-meta crimson">Kolo 1/10 · Bahrajn</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Bottom Showroom Strip -->
+    <div class="gt-bottom-dock-wrap">
+      <div class="gt-bottom-dock">
+        <div id="dockDrivers" class="gt-dock-drivers"></div>
+
+        <button onclick="navigate('tuning')" class="gt-dock-car hide-tablet">
+          <div id="dockCarSvg" style="display:flex;align-items:center"></div>
+          <div style="text-align:left">
+            <div class="gt-dock-car-lbl">Aktivní monopost</div>
+            <div class="gt-dock-car-pp num">PP <span id="dockPP">700.00</span></div>
+          </div>
+        </button>
+
+        <button onclick="navigate('season')" class="gt-cta-race">
+          <span>Vstup na Grand Prix</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: WORLD CIRCUITS / SEZÓNA F1 ==================== -->
+  <section id="view-season" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg"><img src="./assets/images/world-map.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">World Circuits · FIA Formula 1</div>
+          <h2 class="gt-page-title">Sezóna <span id="seasonNumTitle">1</span> — Kalendář Grand Prix</h2>
+        </div>
+        <button onclick="navigate('standings')" class="gt-btn gt-btn-light-outline">
+          Pořadí šampionátu WDC / WCC →
+        </button>
+      </div>
+
+      <div id="seasonCalendarStrip" class="season-strip"></div>
+
+      <div id="nextGpSpotlight" class="gt-panel gt-grid-12" style="padding:28px;align-items:center"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2B: INTERACTIVE 20-CAR GRAND PRIX (DARK TELEMETRY) ==================== -->
+  <section id="view-race" class="gt-page-shell gt-page-dark hidden" style="padding-top:68px;padding-bottom:44px">
+    <div class="gt-container screen-enter" style="display:flex;flex-direction:column;gap:14px">
+      <div class="gt-race-bar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="gt-race-gp-badge">
+            <span id="raceGpFlag"></span>
+            <span id="raceGpTag">GP BAHRAJNU</span>
+          </div>
+          <div class="num" style="font-weight:700;font-size:16px;color:#fff">
+            Kolo <span id="raceLap" style="color:#f5d77f">1</span> / <span id="raceTotalLaps">10</span>
+          </div>
+          <div id="raceWeatherPill" class="gt-race-pill">Sucho · 24 °C</div>
+          <div id="raceScPill" class="hidden gt-race-sc">SAFETY CAR</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="gt-speed-group">
+            <button onclick="setRaceSpeed(1)" id="spd1" class="num">1×</button>
+            <button onclick="setRaceSpeed(2)" id="spd2" class="num">2×</button>
+            <button onclick="setRaceSpeed(4)" id="spd4" class="num">4×</button>
+          </div>
+          <button onclick="abortRace()" class="gt-btn gt-btn-dark-ghost" style="height:32px;padding:0 12px;font-size:12px">
+            Opustit závod
+          </button>
+        </div>
+      </div>
+
+      <div class="gt-grid-12" style="gap:14px">
+        <div class="col-8 gt-race-panel" style="padding:14px;position:relative;overflow:hidden;display:flex;flex-direction:column">
+          <div id="startLightsOverlay" class="hidden" style="position:absolute;inset:0;z-index:20;background:rgba(8,10,14,0.88);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="display:flex;gap:16px;background:#0e1118;padding:18px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);box-shadow:0 24px 60px rgba(0,0,0,0.9)">
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+              <div class="f1-light" style="width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);transition:all 0.1s"></div>
+            </div>
+            <div id="startLightsText" style="font-size:15px;font-weight:700;letter-spacing:0.2em;color:#fff;margin-top:16px;text-transform:uppercase">
+              Připravit ke startu
+            </div>
+          </div>
+
+          <div style="width:100%;height:395px;border-radius:6px;overflow:hidden;background:#07090e;border:1px solid rgba(255,255,255,0.08)">
+            <canvas id="raceCanvas" style="width:100%;height:100%;display:block"></canvas>
+          </div>
+
+          <div class="gt-radio-strip">
+            <span class="gt-radio-tag">PIT RADIO</span>
+            <div id="raceRadioText" class="gt-radio-text">Čekáme na startovní sekvenci FIA...</div>
+          </div>
+        </div>
+
+        <div class="col-4 gt-race-panel" style="padding:14px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.5);padding:0 6px 8px;border-bottom:1px solid rgba(255,255,255,0.1);text-transform:uppercase">
+            <span>Pořadí (20 vozů)</span>
+            <span>Odstup · Pneu</span>
+          </div>
+          <div id="raceTimingTower" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto;padding-right:3px"></div>
+        </div>
+      </div>
+
+      <div id="pitWallControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: ŠAMPIONÁT FIA (WDC & WCC) ==================== -->
+  <section id="view-standings" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg"><img src="./assets/images/world-map.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">FIA World Championship</div>
+          <h2 class="gt-page-title">Průběžné pořadí — Sezóna <span id="standingsSeasonNum">1</span></h2>
+        </div>
+        <button onclick="navigate('season')" class="gt-btn gt-btn-crimson">
+          Kalendář Grand Prix →
+        </button>
+      </div>
+
+      <div class="gt-grid-12">
+        <div class="col-7 gt-panel" style="padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line-light)">
+            <h3 class="gt-section-h3">Pohár jezdců (WDC)</h3>
+            <span class="num" style="font-size:11.5px;color:var(--ink-muted)">25–18–15–12–10–8–6–4–2–1 + 1 FL</span>
+          </div>
+          <div id="wdcTable" style="display:flex;flex-direction:column;gap:4px;max-height:540px;overflow-y:auto;padding-right:4px"></div>
+        </div>
+
+        <div class="col-5 gt-panel" style="padding:24px">
+          <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line-light)">
+            <h3 class="gt-section-h3">Pohár konstruktérů (WCC)</h3>
+          </div>
+          <div id="wccTable" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: BRAND CENTRAL (KATALOG & LIVE EVENT TABS) ==================== -->
+  <section id="view-packs" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg gt-scapes-light"><img id="packsBgImg" src="./assets/images/brand-central.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">Brand Central</div>
+          <h2 class="gt-page-title">Pavilon sběratelských balíčků</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <div class="shop-tab-bar">
+            <button id="tabShopCatalog" onclick="switchShopTab('catalog')" class="shop-tab active">Stálý katalog</button>
+            <button id="tabShopEvent" onclick="switchShopTab('event')" class="shop-tab">
+              <span class="shop-tab-dot"></span>
+              <span data-event-name>Live Event</span>
+              <b data-event-timer class="num" style="margin-left:4px;opacity:0.85">29:59</b>
+            </button>
+          </div>
+          <button id="btnDailyBonus" onclick="claimDailyBonus()" class="gt-btn gt-btn-light-outline">
+            Denní bonus (+2 500 Cr.)
+          </button>
+          <button id="btnFreePack" onclick="openPack('welcome')" class="gt-btn gt-btn-crimson hidden">
+            Starter balíček (<span id="freePackCount">1</span>×)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: Uniform 5-Column Standard Catalog -->
+      <div id="packsTabCatalog">
+        <div id="packsGrid" class="gt-packs-grid-5"></div>
+      </div>
+
+      <!-- TAB 2: Vibrant Single-Pack Themed Live Event Showcase -->
+      <div id="packsTabEvent" class="hidden">
+        <div id="liveEventStage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5: GT7 TUNING SHOP ==================== -->
+  <section id="view-tuning" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg"><img src="./assets/images/tuning-hangar.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">Tuning Shop · Wind Tunnel</div>
+          <h2 class="gt-page-title">Vývoj a nastavení monopostu</h2>
+        </div>
+
+        <div class="gt-panel gt-pp-summary">
+          <div>
+            <div class="gt-kv-label">Performance Points</div>
+            <div class="gt-pp-big num">PP <span id="tuningPP">700.00</span></div>
+          </div>
+          <div class="gt-pp-sep"></div>
+          <div class="gt-pp-specs num">
+            <div>Pit Stop: <b id="tuningPitTime">3.40 s</b></div>
+            <div>Výkon PU: <b id="tuningPowerHp">920 HP</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gt-grid-12">
+        <div class="col-5" style="display:flex;flex-direction:column;gap:16px">
+          <div class="gt-panel" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="gt-kv-label">Tovární lakování</span>
+              <span id="liveryNameLabel" style="font-size:13.5px;font-weight:600;color:var(--ink-primary)">Scuderia Rosso Corsa</span>
+            </div>
+            <div id="tuningCarPreview" class="gt-car-windtunnel"></div>
+            <div id="liveryPresets" style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px"></div>
+          </div>
+
+          <div class="gt-panel" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <h3 class="gt-section-h3" style="font-size:16px">Setup pro okruh (Zdarma)</h3>
+              <span id="setupMatchBadge" class="num" style="font-size:12px;font-weight:700">Shoda 85 %</span>
+            </div>
+            <div id="setupNextTrackHint" style="font-size:12.5px;color:var(--ink-muted);margin-bottom:16px"></div>
+
+            <div style="display:flex;flex-direction:column;gap:15px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+                  <span style="color:var(--ink-secondary)">Přítlak křídel (Monza ↔ Monako)</span>
+                  <span id="valAero" class="num" style="font-weight:700;color:var(--ink-primary)">5 / 10</span>
+                </div>
+                <input type="range" min="1" max="10" value="5" id="sliderAero" oninput="updateSetupSlider('aero', this.value)" class="gt-slider" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+                  <span style="color:var(--ink-secondary)">Tuhost podvozku (Déšť ↔ Rychlý)</span>
+                  <span id="valSusp" class="num" style="font-weight:700;color:var(--ink-primary)">6 / 10</span>
+                </div>
+                <input type="range" min="1" max="10" value="6" id="sliderSusp" oninput="updateSetupSlider('susp', this.value)" class="gt-slider" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+                  <span style="color:var(--ink-secondary)">Mapa MGU-K / ERS (Vytrvalost ↔ Útok)</span>
+                  <span id="valErs" class="num" style="font-weight:700;color:var(--ink-primary)">5 / 10</span>
+                </div>
+                <input type="range" min="1" max="10" value="5" id="sliderErs" oninput="updateSetupSlider('ers', this.value)" class="gt-slider" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-7 gt-panel" style="padding:22px;display:flex;flex-direction:column">
+          <div id="tuningTierTabs" class="gt-tier-tabs"></div>
+          <div id="tuningPartsList" style="display:flex;flex-direction:column;gap:10px;flex:1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 6: GARÁŽ, SESTAVA & SKLAD DUPLIKÁTŮ ==================== -->
+  <section id="view-garage" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg"><img src="./assets/images/tuning-hangar.jpg" alt="" /></div>
+    <div class="gt-container screen-enter" style="max-width:1160px">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">Garage · Závodní sestava</div>
+          <h2 class="gt-page-title">Garáž &amp; Klub</h2>
+          <p class="gt-subtitle">Vyber dvojici jezdců pro mistrovství. Kliknutím na kartu zobrazíš detail a možnosti prodeje.</p>
+        </div>
+        <button onclick="navigate('season')" class="gt-btn gt-btn-crimson">
+          Přejít na Grand Prix →
+        </button>
+      </div>
+
+      <div id="garageDupeBanner" class="gt-panel" style="padding:16px 22px;margin-bottom:20px"></div>
+
+      <div class="gt-panel" style="padding:30px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:28px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="gt-slot-label">Monopost #1 · Lídr stáje</div>
+          <div id="garageSlot0"></div>
+          <button onclick="openDriverPicker(0)" class="gt-btn gt-btn-light-outline" style="margin-top:14px;height:36px;font-size:12.5px">
+            Vystřídat jezdce #1
+          </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;max-width:270px">
+          <div class="gt-chem-dial">
+            <svg viewBox="0 0 120 120" class="gt-chem-svg">
+              <circle cx="60" cy="60" r="52" class="gt-chem-bg" />
+              <circle id="garageChemRing" cx="60" cy="60" r="52" class="gt-chem-fg" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+            </svg>
+            <div class="gt-chem-center">
+              <span class="gt-kv-label">Chemie</span>
+              <span id="garageChemVal" class="gt-chem-val num">0</span>
+              <span style="font-size:10.5px;color:var(--ink-muted)">/ 100</span>
+            </div>
+          </div>
+          <div style="font-size:20px;font-weight:700;margin-top:14px;color:var(--ink-primary)">
+            Team OVR <span id="garageTeamOvr" class="num" style="color:var(--f1-crimson)">75</span>
+          </div>
+          <div id="garageChemBoost" class="num" style="font-size:12px;color:#059669;font-weight:600;margin-top:2px">+0 OVR bonus na trati</div>
+          <div id="garageChemLinks" style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px"></div>
+
+          <div class="gt-spec-box" style="margin-top:14px;width:100%">
+            <div class="gt-spec-row"><span>Stejná stáj</span><b class="num">+35</b></div>
+            <div class="gt-spec-row"><span>Stejná národnost</span><b class="num">+30</b></div>
+            <div class="gt-spec-row"><span>Stejná éra</span><b class="num">+20</b></div>
+            <div class="gt-spec-row"><span>ICON legenda</span><b class="num">+35</b></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="gt-slot-label">Monopost #2 · Týmový kolega</div>
+          <div id="garageSlot1"></div>
+          <button onclick="openDriverPicker(1)" class="gt-btn gt-btn-light-outline" style="margin-top:14px;height:36px;font-size:12.5px">
+            Vystřídat jezdce #2
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 7: MUZEUM JEZDCŮ ==================== -->
+  <section id="view-museum" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg gt-scapes-light"><img src="./assets/images/brand-central.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">Hall of Fame · Archiv 1950–2026</div>
+          <h2 class="gt-page-title">Muzeum jezdců</h2>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+          <button id="museumDupeBtn" onclick="openDuplicatesVaultModal()" class="gt-btn gt-btn-light-outline">
+            Sklad duplikátů (0)
+          </button>
+
+          <div class="gt-panel" style="padding:10px 16px;min-width:220px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px">
+              <span style="color:var(--ink-secondary)">Sbírka klubu</span>
+              <span id="museumProgressText" class="num" style="color:var(--ink-primary)">2 / 60</span>
+            </div>
+            <div style="width:100%;height:5px;border-radius:99px;background:rgba(15,23,42,0.1);overflow:hidden">
+              <div id="museumProgressBar" style="height:100%;background:var(--f1-crimson);width:3%;transition:width 0.45s var(--ease-gt)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gt-panel" style="padding:12px 14px;margin-bottom:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <input id="museumSearch" oninput="renderMuseum()" type="text" placeholder="Hledat jméno jezdce, stáj nebo zemi..." class="gt-input" style="flex:1;min-width:200px" />
+        <select id="filterOwn" onchange="renderMuseum()" class="gt-select">
+          <option value="all">Všichni jezdci (60)</option>
+          <option value="owned">Vlastnění v klubu</option>
+          <option value="dupes">S duplikáty k prodeji</option>
+          <option value="missing">Dosud neodemčení</option>
+        </select>
+        <select id="filterRarity" onchange="renderMuseum()" class="gt-select">
+          <option value="all">Všechny kategorie</option>
+          <option value="ICON">ICON (92–97)</option>
+          <option value="HERO">HERO (87–91)</option>
+          <option value="GOLD_RARE">GOLD RARE (84–94)</option>
+          <option value="SILVER">SILVER (79–83)</option>
+          <option value="BRONZE">BRONZE (72–77)</option>
+        </select>
+      </div>
+
+      <div id="museumGrid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 8: GT CAFÉ (COLLECTOR LEVEL DÁRKY) ==================== -->
+  <section id="view-cafe" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg"><img src="./assets/images/cafe-lounge.jpg" alt="" /></div>
+    <div class="gt-container screen-enter" style="max-width:1160px">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">GT Café · Sběratelský klub</div>
+          <h2 class="gt-page-title">Gran Turismo Café</h2>
+          <p class="gt-subtitle">Za každé povýšení tvého Collector Levelu ti v GT Café čeká připravený dárek pro stáj.</p>
+        </div>
+        <div class="gt-panel" style="padding:12px 18px;min-width:250px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+            <span id="cafeLevelNum" style="font-size:16px;font-weight:700;color:var(--ink-primary)">Úroveň 1</span>
+            <span id="cafeXpNextText" class="num" style="font-size:11.5px;color:var(--ink-muted)">120 / 250 XP</span>
+          </div>
+          <div style="width:100%;height:5px;border-radius:99px;background:rgba(15,23,42,0.1);margin-top:8px;overflow:hidden">
+            <div id="cafeXpBar" style="height:100%;width:48%;background:var(--f1-crimson);transition:width 0.45s var(--ease-gt)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cafeRewardsGrid" class="cafe-gifts-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 9: SBC — SQUAD BUILDING CHALLENGES ==================== -->
+  <section id="view-sbc" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg gt-scapes-light"><img src="./assets/images/brand-central.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">SBC · Squad Building Challenges</div>
+          <h2 class="gt-page-title">Výzvy tvorby týmu (SBC)</h2>
+          <p id="sbcFodderSummary" class="gt-subtitle">Proměň duplikáty a nevyužité karty v elitní balíčky, Player Picky a garantované ICON legendy.</p>
+        </div>
+        <button onclick="openDuplicatesVaultModal()" class="gt-btn gt-btn-light-outline">
+          Otevřít Sklad duplikátů
+        </button>
+      </div>
+
+      <div id="sbcGrid" class="ikea-catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 10: EVO LAB — DRIVER EVOLUTIONS ==================== -->
+  <section id="view-evo" class="gt-page-shell hidden">
+    <div class="gt-scapes-bg gt-scapes-light"><img src="./assets/images/tuning-hangar.jpg" alt="" /></div>
+    <div class="gt-container screen-enter">
+      <div class="gt-header-row">
+        <div>
+          <div class="gt-eyebrow">EVO Lab · Tréninková akademie</div>
+          <h2 class="gt-page-title">Evoluce jezdců (EVO)</h2>
+          <p class="gt-subtitle">Vyber si oblíbeného jezdce s nižším OVR, odjeď s ním závody v sezóně a trvale ho vylepši.</p>
+        </div>
+        <button onclick="navigate('garage')" class="gt-btn gt-btn-light-outline">
+          Sestava v Garáži →
+        </button>
+      </div>
+
+      <div id="evoActiveSlot" style="margin-bottom:20px"></div>
+      <div id="evoCatalogGrid" class="ikea-catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== GT7 BOTTOM HINT BAR ==================== -->
+  <footer class="gt-bottom-hints hide-mobile">
+    <div class="gt-hints-left">
+      <span><kbd>ESC</kbd> Mapa resortu</span>
+      <span><kbd>M</kbd> Hudba</span>
+      <span><kbd>1</kbd>–<kbd>9</kbd> Pavilony · SBC · EVO</span>
+    </div>
+    <div class="gt-hints-right">
+      Gran Turismo 7 × IKEA Nordic Motorsport Catalog · Live Event <b data-event-timer class="num" style="color:#ffdb00;margin-left:4px">29:59</b>
+    </div>
+  </footer>
+
+  <!-- ==================== CINEMATIC WALKOUT THEATER ==================== -->
+  <div id="walkoutOverlay" class="walkout-overlay hidden">
+    <img src="./assets/images/walkout-stage.jpg" alt="" class="walkout-bg-img" />
+    <div class="wk-beams" aria-hidden="true">
+      <div id="wkBeam1" class="wk-beam wk-beam-1"></div>
+      <div id="wkBeam2" class="wk-beam wk-beam-2"></div>
+      <div id="wkBeam3" class="wk-beam wk-beam-3"></div>
+      <div id="wkBeam4" class="wk-beam wk-beam-4"></div>
+      <div id="wkBeam5" class="wk-beam wk-beam-5"></div>
+    </div>
+    <div id="walkoutGhost" class="wk-ghost-portrait" aria-hidden="true"></div>
+    <canvas id="walkoutCanvas" class="walkout-canvas"></canvas>
+    <div id="walkoutShockwave" class="wk-shockwave" aria-hidden="true"></div>
+
+    <div id="vaultDoorL" class="vault-door vault-door-left hidden">
+      <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:0.26em;color:rgba(212,175,55,0.45)">GT7</div>
+    </div>
+    <div id="vaultDoorR" class="vault-door vault-door-right hidden">
+      <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:0.26em;color:rgba(212,175,55,0.45)">ICON</div>
+    </div>
+
+    <div id="walkoutFlash" class="walkout-flash"></div>
+
+    <button id="btnSkipWalkout" onclick="skipWalkout()" class="wk-skip-btn">
+      Přeskočit
+    </button>
+
+    <div id="walkoutStage" class="walkout-stage"></div>
+  </div>
+
+  <!-- ==================== GLOBAL MODAL & TOAST ==================== -->
+  <div id="modalBackdrop" class="gt-modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+    <div id="modalContent" class="gt-modal-box screen-enter"></div>
+  </div>
+
+  <div id="toast" class="gt-toast"></div>
+
+  <!-- Preloaded Local Studio Soundtrack Channels -->
+  <div class="hidden" aria-hidden="true">
+    <audio id="bgm_lounge" src="./assets/audio/gt7-lounge.ogg" preload="auto"></audio>
+    <audio id="bgm_cafe" src="./assets/audio/gt7-cafe.ogg" preload="auto"></audio>
+    <audio id="bgm_paddock" src="./assets/audio/f1-paddock-pulse.mp3" preload="auto"></audio>
+    <audio id="bgm_race" src="./assets/audio/f1-race-drive.ogg" preload="auto"></audio>
+  </div>
+
+  <!-- Ordered Scripts -->
+  <script src="./js/data.js"></script>
+  <script src="./js/portraits.js"></script>
+  <script src="./js/pack-art.js"></script>
+  <script src="./js/event-art.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/cards.js"></script>
+  <script src="./js/walkout.js"></script>
+  <script src="./js/fut-modes.js"></script>
+  <script src="./js/race.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2577 @@
+/* ==========================================================================
+   F1 ULTIMATE TEAM — GRAN TURISMO 7 EDITION
+   Clean Japanese-Swiss Automotive UI (Polyphony Digital GT7 × FIA Formula 1)
+   ========================================================================== */
+
+:root {
+  --surface-dark: #0e1015;
+  --surface-bar: rgba(14, 16, 21, 0.88);
+  --surface-light: rgba(246, 247, 249, 0.95);
+  --surface-pure: #ffffff;
+  --surface-subtle: #ebedf2;
+  --surface-cafe: #faf8f3;
+
+  --line-light: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.18);
+  --line-dark: rgba(255, 255, 255, 0.12);
+
+  --ink-primary: #14171f;
+  --ink-secondary: #434a59;
+  --ink-muted: #6c7587;
+
+  /* Compatibility vars for race.js / walkout.js */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
+  --border-gold: rgba(184, 146, 46, 0.45);
+  --gt-gold: #b8922e;
+  --gt-gold-bright: #d4af37;
+  --f1-crimson: #e10600;
+  --f1-crimson-hover: #c30500;
+  --gt-blue: #1d63dc;
+  --gt-emerald: #059669;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Titillium Web', 'Inter', sans-serif;
+  --font-mono: 'Inter', sans-serif;
+
+  --ease-gt: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-panel: 0 14px 36px rgba(10, 14, 22, 0.16), 0 1px 2px rgba(10, 14, 22, 0.08);
+  --shadow-hover: 0 20px 44px rgba(10, 14, 22, 0.22), 0 2px 6px rgba(10, 14, 22, 0.10);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-dark);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+  user-select: none;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.num, .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Precision Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.34); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.58); }
+
+/* ==================== GT7 FULL-WIDTH TOP CINEMA BAR ==================== */
+.gt-topbar-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  background: var(--surface-bar);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border-bottom: 1px solid var(--line-dark);
+  color: #f8fafc;
+}
+
+.gt-topbar {
+  max-width: 1600px;
+  margin: 0 auto;
+  height: 52px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gt-topbar-left, .gt-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gt-brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  transition: opacity 0.18s ease;
+}
+
+.gt-brand-btn:hover { opacity: 0.85; }
+
+.gt-crest-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111318;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+
+.gt-crest-mark::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--f1-crimson);
+  border-radius: 0 0 4px 4px;
+}
+
+.gt-brand-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+.gt-brand-title span {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.gt-divider-v {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.gt-hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  transition: background 0.16s ease;
+}
+
+.gt-hud-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.gt-team-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8102e;
+}
+
+.gt-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111318;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease-gt), background 0.16s ease;
+}
+
+.gt-btn-back:hover {
+  background: #eef0f4;
+  transform: translateX(-2px);
+}
+
+.gt-jukebox {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gt-jukebox-play {
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+}
+
+.gt-jukebox-play:hover { opacity: 1; }
+
+.gt-jukebox-track {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 130px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gt-jukebox-track:hover { color: #fff; }
+
+.gt-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.gt-eq-bars span {
+  width: 2px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 1px;
+}
+
+.gt-eq-bars.playing span:nth-child(1) { animation: eqAnim 0.72s ease-in-out infinite alternate; }
+.gt-eq-bars.playing span:nth-child(2) { animation: eqAnim 0.54s ease-in-out 0.15s infinite alternate; }
+.gt-eq-bars.playing span:nth-child(3) { animation: eqAnim 0.85s ease-in-out 0.3s infinite alternate; }
+
+@keyframes eqAnim {
+  from { height: 2px; }
+  to   { height: 11px; }
+}
+
+.gt-hud-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.16s ease;
+}
+
+button.gt-hud-stat:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.gt-hud-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.03em;
+}
+
+.gt-hud-credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.gt-hud-dupe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 4px;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  color: #f5d77f;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.16s ease;
+}
+
+.gt-hud-dupe:hover {
+  background: rgba(212, 175, 55, 0.28);
+}
+
+.gt-xp-track {
+  width: 44px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.gt-xp-fill {
+  height: 100%;
+  background: #ffffff;
+  transition: width 0.5s var(--ease-gt);
+}
+
+.gt-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.78);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.gt-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+}
+
+/* ==================== GT7 BOTTOM HINT BAR ==================== */
+.gt-bottom-hints {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  padding: 0 22px;
+  z-index: 80;
+  background: rgba(14, 16, 21, 0.82);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.gt-hints-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.gt-hints-left kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ==================== VIEW 1: LIVING GT7 WORLD RESORT MAP ==================== */
+.gt-world-viewport {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #0d121c;
+}
+
+.gt-world-photo-layer {
+  position: absolute;
+  inset: -3.5%;
+  width: 107%;
+  height: 107%;
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+
+.gt-world-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.04) saturate(1.08);
+  animation: mapKenBurns 34s ease-in-out infinite alternate;
+}
+
+@keyframes mapKenBurns {
+  0%   { transform: scale(1.0) translate3d(0, 0, 0); }
+  100% { transform: scale(1.055) translate3d(-1.2%, -0.8%, 0); }
+}
+
+.gt-world-sunbeam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 42% at 22% 16%, rgba(255, 236, 195, 0.22) 0%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: sunbeamDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes sunbeamDrift {
+  0%   { opacity: 0.55; transform: translate3d(-2%, 0, 0); }
+  100% { opacity: 0.9;  transform: translate3d(4%, 2%, 0); }
+}
+
+.gt-world-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 13, 18, 0.35) 0%, rgba(10, 13, 18, 0.02) 24%, rgba(10, 13, 18, 0.04) 72%, rgba(10, 13, 18, 0.58) 100%);
+}
+
+.gt-world-compass {
+  position: absolute;
+  top: 70px;
+  left: 24px;
+  z-index: 10;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.gt-world-compass-title {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.gt-world-compass-coords {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 2px;
+}
+
+/* 7 Authentic GT7 Map Markers */
+.gt-pins-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+}
+
+.gt-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: pinAppear 0.55s var(--ease-gt) calc(var(--pin-i, 0) * 65ms + 80ms) forwards;
+}
+
+@keyframes pinAppear {
+  from { opacity: 0; transform: translate(-50%, -40%) scale(0.92); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.gt-pin-disc {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #14171f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), 0 0 0 3px rgba(255, 255, 255, 0.28);
+  transition: transform 0.24s var(--ease-gt), box-shadow 0.24s var(--ease-gt), background 0.2s ease, color 0.2s ease;
+  position: relative;
+}
+
+.gt-pin-featured .gt-pin-disc {
+  width: 64px;
+  height: 64px;
+  background: var(--f1-crimson);
+  color: #ffffff;
+  box-shadow: 0 12px 30px rgba(225, 6, 0, 0.45), 0 0 0 4px rgba(255, 255, 255, 0.85);
+}
+
+.gt-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  animation: gtPulseOut 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes gtPulseOut {
+  0%   { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+.gt-pin-plate {
+  background: rgba(255, 255, 255, 0.96);
+  color: #14171f;
+  padding: 5px 12px 6px;
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  min-width: 122px;
+  transition: transform 0.24s var(--ease-gt), box-shadow 0.24s var(--ease-gt), background 0.2s ease;
+}
+
+.gt-pin-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #14171f;
+}
+
+.gt-pin-meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: #5b6475;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-pin-meta.alert   { color: #b45309; font-weight: 700; }
+.gt-pin-meta.crimson { color: var(--f1-crimson); font-weight: 700; }
+
+.gt-pin:hover { z-index: 30; }
+
+.gt-pin:hover .gt-pin-disc {
+  transform: scale(1.12) translateY(-3px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 4px #ffffff;
+}
+
+.gt-pin:not(.gt-pin-featured):hover .gt-pin-disc {
+  background: var(--gt-blue);
+  color: #ffffff;
+}
+
+.gt-pin:hover .gt-pin-plate {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+}
+
+/* World Map Bottom Showroom Dock */
+.gt-bottom-dock-wrap {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+}
+
+.gt-bottom-dock {
+  background: rgba(15, 18, 24, 0.86);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffffff;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+}
+
+.gt-dock-drivers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gt-dock-car {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.18s ease;
+}
+
+.gt-dock-car:hover { background: rgba(255, 255, 255, 0.12); }
+
+.gt-dock-car-lbl {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.gt-dock-car-pp {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ==================== PAGE SHELLS & SCAPES BACKDROPS ==================== */
+.gt-page-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 74px 22px 54px;
+  overflow-x: hidden;
+}
+
+.gt-page-dark {
+  background: #0a0c11;
+  color: #f8fafc;
+}
+
+.gt-scapes-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.gt-scapes-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(6px) brightness(0.62) saturate(0.95);
+  transform: scale(1.06);
+  animation: scapesBreath 28s ease-in-out infinite alternate;
+}
+
+.gt-scapes-bg.gt-scapes-light img {
+  filter: blur(8px) brightness(0.92) saturate(0.82);
+}
+
+.gt-scapes-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 19, 26, 0.45) 0%, rgba(235, 238, 243, 0.72) 100%);
+}
+
+.gt-scapes-bg.gt-scapes-light::after {
+  background: linear-gradient(180deg, rgba(242, 244, 247, 0.82) 0%, rgba(234, 237, 242, 0.92) 100%);
+}
+
+@keyframes scapesBreath {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1.10); }
+}
+
+.gt-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1340px;
+  margin: 0 auto;
+}
+
+.screen-enter {
+  animation: gtScreenEnter 0.36s var(--ease-gt) both;
+}
+
+@keyframes gtScreenEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-in {
+  opacity: 0;
+  animation: gtStaggerIn 0.44s var(--ease-gt) calc(var(--i, 0) * 45ms) forwards;
+}
+
+@keyframes gtStaggerIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== CLEAN GT7 TYPOGRAPHY & HEADERS ==================== */
+.gt-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+#view-packs .gt-header-row,
+#view-museum .gt-header-row {
+  border-bottom-color: var(--line-light);
+}
+
+.gt-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  margin-bottom: 4px;
+}
+
+#view-packs .gt-eyebrow,
+#view-museum .gt-eyebrow,
+.gt-panel .gt-eyebrow,
+.gt-modal-box .gt-eyebrow {
+  color: var(--f1-crimson);
+  text-shadow: none;
+}
+
+.gt-page-title {
+  font-family: var(--font-sans);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.32);
+}
+
+#view-packs .gt-page-title,
+#view-museum .gt-page-title {
+  color: var(--ink-primary);
+  text-shadow: none;
+}
+
+.gt-subtitle {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 6px 0 0;
+  max-width: 640px;
+}
+
+#view-packs .gt-subtitle,
+#view-museum .gt-subtitle {
+  color: var(--ink-secondary);
+}
+
+.gt-section-h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+.gt-kv-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ==================== CLEAN GT7 ARCHITECTURAL PANELS ==================== */
+.gt-panel, .gt-glass {
+  background: var(--surface-light);
+  border: 1px solid var(--line-light);
+  border-radius: 6px;
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(14px);
+}
+
+.gt-subpanel {
+  background: var(--surface-pure);
+  border: 1px solid var(--line-light);
+  border-radius: 5px;
+  color: var(--ink-primary);
+}
+
+.gt-page-dark .gt-subpanel {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.gt-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.col-4 { grid-column: span 4; }
+.col-5 { grid-column: span 5; }
+.col-7 { grid-column: span 7; }
+.col-8 { grid-column: span 8; }
+
+@media (max-width: 980px) {
+  .col-4, .col-5, .col-7, .col-8 { grid-column: span 12; }
+}
+
+/* ==================== BUTTONS & FORM CONTROLS ==================== */
+.gt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.16s var(--ease-gt), background 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.gt-btn:active:not(:disabled) { transform: scale(0.98); }
+
+.gt-btn-primary {
+  background: #14171f;
+  color: #ffffff;
+}
+.gt-btn-primary:hover:not(:disabled) { background: #262b38; }
+
+.gt-btn-crimson, .gt-cta-race {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: var(--f1-crimson);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease-gt), background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gt-btn-crimson:hover:not(:disabled), .gt-cta-race:hover:not(:disabled) {
+  background: var(--f1-crimson-hover);
+  box-shadow: 0 8px 20px rgba(225, 6, 0, 0.28);
+  transform: translateY(-1px);
+}
+
+.gt-btn-gold {
+  background: #b8922e;
+  color: #ffffff;
+}
+.gt-btn-gold:hover:not(:disabled) { background: #9f7c22; }
+
+.gt-btn-light-outline, .gt-btn-ghost {
+  background: #ffffff;
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+}
+.gt-btn-light-outline:hover:not(:disabled), .gt-btn-ghost:hover:not(:disabled) {
+  background: #eef0f4;
+  border-color: rgba(15, 23, 42, 0.34);
+}
+
+.gt-btn-dark-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.gt-btn-dark-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.gt-input, .gt-select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.gt-input:focus, .gt-select:focus {
+  border-color: var(--gt-blue);
+}
+
+/* ==================== BRAND CENTRAL: 3D STUDIO FOIL PACKS ==================== */
+.gt-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  gap: 18px;
+}
+
+.gt-pack-card {
+  background: var(--surface-pure);
+  border: 1px solid var(--line-light);
+  border-radius: 6px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.28s var(--ease-gt), box-shadow 0.28s var(--ease-gt), border-color 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.gt-pack-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(15, 23, 42, 0.24);
+}
+
+.gt-pack-pedestal {
+  background: radial-gradient(ellipse 80% 60% at 50% 45%, #ffffff 0%, #e9ecf1 100%);
+  border-radius: 5px;
+  padding: 18px 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 238px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Real 3D Foil Pouch Staging */
+.foil-pouch-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 148px;
+  perspective: 900px;
+}
+
+.foil-pouch-stage.is-large {
+  width: 248px;
+}
+
+.foil-pouch-3d {
+  position: relative;
+  width: 100%;
+  transition: transform 0.22s var(--ease-gt);
+  transform-style: preserve-3d;
+  animation: packFloat 4.6s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
+  cursor: pointer;
+}
+
+.foil-pouch-stage.is-large .foil-pouch-3d {
+  animation: packFloatLarge 3.8s ease-in-out infinite;
+}
+
+@keyframes packFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-7px); }
+}
+
+@keyframes packFloatLarge {
+  0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+  50%      { transform: translateY(-10px) rotate(0.8deg); }
+}
+
+.foil-pouch-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 22px rgba(10, 14, 22, 0.34));
+  pointer-events: none;
+}
+
+.foil-pouch-stage.is-large .foil-pouch-img {
+  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 28px var(--pack-glow, rgba(212,175,55,0.4)));
+}
+
+.foil-pouch-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 120px at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.38), transparent 68%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.foil-pouch-3d:hover .foil-pouch-glare { opacity: 1; }
+
+.foil-pouch-sheen {
+  position: absolute;
+  inset: 4% 4%;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.foil-pouch-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 75%;
+  height: 150%;
+  background: linear-gradient(108deg, transparent 20%, rgba(255,255,255,0.34) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  animation: foilSweep 5.2s ease-in-out calc(var(--i, 0) * 0.9s) infinite;
+}
+
+@keyframes foilSweep {
+  0%, 58% { left: -130%; }
+  100%    { left: 165%; }
+}
+
+.foil-pouch-label {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 11%;
+  padding: 7px 8px 6px;
+  border-radius: 3px;
+  background: rgba(10, 12, 17, 0.78);
+  backdrop-filter: blur(6px);
+  border-top: 2px solid var(--pack-accent, #d4af37);
+  text-align: center;
+  pointer-events: none;
+}
+
+.foil-pouch-series {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.foil-pouch-title {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  margin-top: 1px;
+  text-transform: uppercase;
+}
+
+.foil-pouch-stage.is-large .foil-pouch-title {
+  font-size: 18px;
+}
+
+.foil-pouch-count {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--pack-accent, #f5d77f);
+  margin-top: 2px;
+  letter-spacing: 0.06em;
+}
+
+.foil-pouch-shadow {
+  width: 72%;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, transparent 72%);
+  animation: shadowBreath 4.6s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
+}
+
+@keyframes shadowBreath {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50%      { transform: scale(0.84); opacity: 0.5; }
+}
+
+.foil-tear-line {
+  position: absolute;
+  top: 10.5%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.foil-tear-dashes {
+  flex: 1;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.72);
+}
+
+.foil-tear-notch-l, .foil-tear-notch-r {
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  transform: rotate(45deg);
+}
+
+/* Pack Spec Odds Table (Clean GT7 tabular list — no pill clutter) */
+.gt-pack-odds {
+  margin: 12px 0 16px;
+  border-top: 1px solid var(--line-light);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gt-odds-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.gt-odds-row b {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+/* ==================== SEASON HUB & LIVE TRACK PREVIEW ==================== */
+.season-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.season-round-card {
+  background: var(--surface-light);
+  border: 1px solid var(--line-light);
+  border-radius: 5px;
+  padding: 10px 11px;
+  transition: transform 0.2s var(--ease-gt), border-color 0.2s ease;
+}
+
+.season-round-card.current {
+  background: #ffffff;
+  border-color: var(--f1-crimson);
+  box-shadow: 0 6px 18px rgba(225, 6, 0, 0.16);
+  transform: translateY(-2px);
+}
+
+.season-round-card.done {
+  opacity: 0.78;
+}
+
+/* Live Racing Telemetry Trace along SVG track preview */
+.gp-trace-line {
+  stroke-dasharray: 22 420;
+  animation: gpTraceLoop 5.2s linear infinite;
+}
+
+@keyframes gpTraceLoop {
+  from { stroke-dashoffset: 442; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* GT7 Difficulty Selector (3 Chilli Peppers) */
+.gt-diff-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.gt-diff-btn {
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-light);
+  text-align: left;
+  transition: all 0.18s var(--ease-gt);
+}
+
+.gt-diff-btn:hover {
+  background: #e2e6ee;
+}
+
+.gt-diff-btn.active {
+  background: #14171f;
+  color: #ffffff;
+  border-color: #14171f;
+}
+
+.gt-diff-btn.active .gt-diff-sub {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.gt-diff-peppers {
+  color: var(--f1-crimson);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* ==================== TUNING SHOP & ANIMATED CFD WIND TUNNEL ==================== */
+.gt-pp-summary {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.gt-pp-big {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--ink-primary);
+}
+
+.gt-pp-sep {
+  width: 1px;
+  height: 36px;
+  background: var(--line-light);
+}
+
+.gt-pp-specs {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.gt-car-windtunnel {
+  width: 100%;
+  min-height: 178px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 40%, #232a38 0%, #0d1017 82%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  position: relative;
+}
+
+.cfd-line {
+  stroke-dasharray: 42 86;
+  animation: cfdStream 1.8s linear infinite;
+}
+.cfd-2 { animation-duration: 1.45s; animation-delay: -0.4s; }
+.cfd-3 { animation-duration: 2.1s; animation-delay: -0.9s; }
+
+@keyframes cfdStream {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -128; }
+}
+
+.gt-tier-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+
+.gt-tier-tab {
+  height: 34px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.16s ease;
+}
+
+.gt-tier-tab.active {
+  background: #ffffff;
+  color: var(--ink-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.gt-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.14);
+  outline: none;
+}
+
+.gt-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #14171f;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+/* ==================== GARAGE CHEMISTRY RING ==================== */
+.gt-slot-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.gt-chem-dial {
+  position: relative;
+  width: 126px;
+  height: 126px;
+}
+
+.gt-chem-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gt-chem-bg {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.09);
+  stroke-width: 7;
+}
+
+.gt-chem-fg {
+  fill: none;
+  stroke: var(--gt-blue);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s var(--ease-gt);
+}
+
+.gt-chem-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gt-chem-val {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink-primary);
+}
+
+.gt-spec-box {
+  background: var(--surface-subtle);
+  border-radius: 5px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gt-spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.gt-spec-row b { color: var(--ink-primary); }
+
+/* ==================== GT CAFÉ MENU BOOKS (WARM IVORY CARDS) ==================== */
+.gt-menu-book {
+  background: var(--surface-cafe);
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  border-top: 3px solid #14171f;
+  border-radius: 5px;
+  padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.24s var(--ease-gt), box-shadow 0.24s var(--ease-gt);
+}
+
+.gt-menu-book:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.gt-menu-book.is-ready { border-top-color: var(--f1-crimson); }
+.gt-menu-book.is-done  { border-top-color: var(--gt-emerald); }
+
+/* ==================== LIVE RACE BROADCAST BAR ==================== */
+.gt-race-bar {
+  background: #13161e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gt-race-gp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: var(--f1-crimson);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.gt-race-pill {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.gt-race-sc {
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: #facc15;
+  color: #111318;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.gt-speed-group {
+  display: flex;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 3px;
+  border-radius: 5px;
+}
+
+.gt-speed-group button {
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.gt-race-panel {
+  background: #13161e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.gt-radio-strip {
+  margin-top: 10px;
+  background: #0c0e14;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 5px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gt-radio-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--f1-crimson);
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.gt-radio-text {
+  font-size: 13px;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== UNCLIPPED 3D FUT COLLECTOR CARDS ==================== */
+.fut-card-wrap {
+  position: relative;
+  display: inline-block;
+  perspective: 900px;
+}
+
+.fut-dupe-badge {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #14171f;
+  color: #f5d77f;
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.fut-lineup-badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  z-index: 10;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--f1-crimson);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.fut-card {
+  width: 214px;
+  height: 336px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 15px 24px;
+  color: #ffffff;
+  clip-path: polygon(11% 0%, 89% 0%, 100% 5.5%, 100% 91%, 50% 100%, 0% 91%, 0% 5.5%);
+  transition: transform 0.2s var(--ease-gt), filter 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42);
+}
+
+.fut-card.size-sm { width: 186px; height: 294px; padding: 12px 12px 21px; }
+.fut-card.size-lg { width: 244px; height: 382px; padding: 17px 17px 27px; }
+
+.fut-frame-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Refined Authentic Collector Card Finishes */
+.rarity-ICON {
+  background: linear-gradient(155deg, #2b2312 0%, #12100b 48%, #473717 100%);
+  --card-frame-stroke: #e5c158;
+}
+.rarity-HERO {
+  background: linear-gradient(155deg, #4c0d19 0%, #14080d 52%, #7f1426 100%);
+  --card-frame-stroke: #f43f5e;
+}
+.rarity-GOLD_RARE {
+  background: linear-gradient(155deg, #4b390c 0%, #171309 52%, #785b14 100%);
+  --card-frame-stroke: #eab308;
+}
+.rarity-SILVER {
+  background: linear-gradient(155deg, #3a4454 0%, #161b24 52%, #556275 100%);
+  --card-frame-stroke: #cbd5e1;
+}
+.rarity-BRONZE {
+  background: linear-gradient(155deg, #4d2612 0%, #190e08 52%, #75391b 100%);
+  --card-frame-stroke: #d97706;
+}
+.rarity-LOCKED {
+  background: linear-gradient(155deg, #252a34 0%, #14171f 100%);
+  --card-frame-stroke: rgba(255, 255, 255, 0.16);
+}
+
+.fut-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 140px at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.28), transparent 68%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 4;
+}
+
+.fut-card:hover .fut-glare { opacity: 1; }
+
+.fut-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, rgba(255,255,255,0.12) 50%, transparent 64%);
+  background-size: 250% 100%;
+  animation: cardShimmer 6s ease-in-out infinite;
+  z-index: 3;
+}
+
+@keyframes cardShimmer {
+  0%, 60% { background-position: 140% 0; }
+  100%    { background-position: -140% 0; }
+}
+
+.fut-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+
+.fut-ovr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.fut-ovr {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.fut-card.size-sm .fut-ovr { font-size: 27px; }
+.fut-card.size-lg .fut-ovr { font-size: 36px; }
+
+.fut-code {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 2px 0 4px;
+}
+
+.fut-flag-box {
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fut-meta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.fut-rarity-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.fut-era-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.fut-team-stripe {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.fut-portrait-zone {
+  position: relative;
+  flex: 1;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -14px 0 2px;
+  z-index: 2;
+}
+
+.fut-portrait-img {
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+  background: #14171f;
+}
+
+.fut-card.size-sm .fut-portrait-img { width: 80px; height: 80px; }
+.fut-card.size-lg .fut-portrait-img { width: 112px; height: 112px; }
+
+.fut-portrait-zone svg {
+  position: absolute;
+  z-index: 1;
+}
+
+.fut-nameplate {
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.fut-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fut-card.size-sm .fut-name { font-size: 14px; }
+.fut-card.size-lg .fut-name { font-size: 18px; }
+
+.fut-team {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.fut-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 0 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.fut-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fut-card.size-sm .fut-stat-row { font-size: 10.5px; }
+.fut-card.size-lg .fut-stat-row { font-size: 12.5px; }
+
+.fut-stat-lbl {
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 600;
+  font-size: 10px;
+}
+
+.fut-stat-val {
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.fut-crest-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.72);
+  position: relative;
+  z-index: 2;
+}
+
+/* ==================== MODAL & TOAST ==================== */
+.gt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(10, 13, 18, 0.68);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.gt-modal-box {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface-pure);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 26px 28px;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.36);
+}
+
+.gt-toast {
+  position: fixed;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 260;
+  padding: 10px 20px;
+  border-radius: 5px;
+  background: #14171f;
+  color: #ffffff;
+  border-left: 3px solid var(--f1-crimson);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-gt);
+}
+
+.gt-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1024px) {
+  .hide-tablet { display: none !important; }
+}
+
+@media (max-width: 680px) {
+  .hide-mobile { display: none !important; }
+  .gt-topbar { padding: 0 12px; }
+  .gt-page-shell { padding: 66px 14px 36px; }
+  .gt-pin-disc { width: 42px; height: 42px; }
+  .gt-pin-plate { min-width: 96px; padding: 4px 8px; }
+  .gt-pin-title { font-size: 11.5px; }
+  .gt-pin-meta { font-size: 10px; }
+  .gt-bottom-dock-wrap { bottom: 16px; }
+  .gt-diff-bar { grid-template-columns: 1fr; }
+}
+
+
+/* ==========================================================================
+   GT7 × IKEA NORDIC INDUSTRIAL CATALOG SYSTEM
+   (Live 30-Min Events · SBC Blueprints · EVO Lab · Season Progress Pass)
+   ========================================================================== */
+
+:root {
+  --ikea-yellow: #ffdb00;
+  --ikea-blue: #0058a3;
+  --ikea-paper: #f5f5f2;
+  --ikea-rule: #d8d9d5;
+}
+
+#view-sbc .gt-header-row,
+#view-evo .gt-header-row {
+  border-bottom-color: var(--line-light);
+}
+
+#view-sbc .gt-eyebrow,
+#view-evo .gt-eyebrow {
+  color: var(--ikea-blue);
+  text-shadow: none;
+}
+
+#view-sbc .gt-page-title,
+#view-evo .gt-page-title {
+  color: var(--ink-primary);
+  text-shadow: none;
+}
+
+#view-sbc .gt-subtitle,
+#view-evo .gt-subtitle {
+  color: var(--ink-secondary);
+}
+
+/* Top Bar Live 30-Min Event Ticker Pill (IKEA Yellow/Black Signature) */
+.ikea-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: var(--ikea-yellow);
+  color: #111318;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 0.16s var(--ease-gt), filter 0.16s ease;
+}
+
+.ikea-live-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+
+.ikea-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--f1-crimson);
+  animation: liveBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes liveBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Live Event Banner inside Brand Central */
+.ikea-live-banner {
+  background: #14171f;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-left: 5px solid var(--ikea-yellow);
+  box-shadow: var(--shadow-panel);
+}
+
+.ikea-live-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: var(--ikea-yellow);
+  color: #111318;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ikea-live-clock {
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+}
+
+/* IKEA Catalog Section Divider */
+.ikea-section-divider {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ikea-rule);
+}
+
+.ikea-art-code {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* IKEA Nordic Catalog Cards (SBC & EVO) */
+.ikea-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.ikea-card {
+  background: #ffffff;
+  border: 1px solid var(--ikea-rule);
+  border-top: 3px solid #14171f;
+  border-radius: 5px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.22s var(--ease-gt), box-shadow 0.22s var(--ease-gt);
+}
+
+.ikea-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+.ikea-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ikea-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
+}
+
+.ikea-card-desc {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  margin: 6px 0 14px;
+  line-height: 1.5;
+}
+
+.ikea-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--ikea-paper);
+  border: 1px solid var(--ikea-rule);
+  color: var(--ink-secondary);
+}
+
+.ikea-tag.is-done {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.3);
+  color: #059669;
+}
+
+.ikea-price-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: var(--ikea-yellow);
+  color: #111318;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ikea-price-tag.free {
+  background: var(--ikea-blue);
+  color: #ffffff;
+}
+
+.ikea-spec-table {
+  border-top: 1px solid var(--line-light);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ikea-spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.ikea-spec-row b {
+  color: var(--ink-primary);
+}
+
+/* SBC Blueprint Builder Modal Controls */
+.ikea-check-box {
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: var(--ikea-paper);
+  border: 1px solid var(--ikea-rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.ikea-check-box.ok {
+  background: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.38);
+  color: #047857;
+}
+
+.ikea-sbc-slot {
+  min-width: 116px;
+  height: 64px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.16s ease;
+}
+
+.ikea-sbc-slot.empty {
+  border: 1.5px dashed #b9bcc2;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ikea-sbc-slot.filled {
+  background: #ffffff;
+  border: 1.5px solid #14171f;
+  color: var(--ink-primary);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.ikea-sbc-slot.filled:hover {
+  border-color: var(--f1-crimson);
+}
+
+.ikea-fodder-row {
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--ikea-rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-primary);
+  transition: all 0.15s ease;
+}
+
+.ikea-fodder-row:hover {
+  border-color: #14171f;
+}
+
+.ikea-fodder-row.selected {
+  background: #14171f;
+  color: #ffffff;
+  border-color: #14171f;
+}
+
+/* GT Café Tabs & Season Progress Pass Grid */
+.ikea-tab-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 5px;
+  background: rgba(14, 16, 21, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.ikea-tab {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  transition: all 0.16s ease;
+}
+
+.ikea-tab.active {
+  background: #ffffff;
+  color: #14171f;
+}
+
+.ikea-pass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.ikea-pass-tile {
+  background: #ffffff;
+  border: 1px solid var(--ikea-rule);
+  border-top: 3px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 16px;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.2s var(--ease-gt);
+}
+
+.ikea-pass-tile:hover { transform: translateY(-2px); }
+.ikea-pass-tile.is-ready   { border-top-color: var(--f1-crimson); }
+.ikea-pass-tile.is-claimed { border-top-color: var(--gt-emerald); opacity: 0.85; }
+
+/* Evolved Driver Card Badge */
+.fut-evo-badge {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  z-index: 10;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--ikea-blue);
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 3px 8px rgba(0, 88, 163, 0.4);
+}
+
+
+/* ==========================================================================
+   CLEAN GT7 NOW PLAYING, UNIFORM 5-COL SHOP, VIBRANT LIVE EVENT TAB & GT CAFÉ
+   ========================================================================== */
+
+/* Subtle GT7 Corner Now Playing Readout */
+.gt-now-playing {
+  position: fixed;
+  top: 60px;
+  right: 22px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  letter-spacing: 0.01em;
+}
+
+.gt-np-note { font-size: 12px; opacity: 0.85; }
+.gt-np-sep  { opacity: 0.45; }
+
+/* Brand Central Shop Tabs */
+.shop-tab-bar {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--line-light);
+}
+
+.shop-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.16s ease;
+}
+
+.shop-tab:hover { color: var(--ink-primary); }
+
+.shop-tab.active {
+  background: #14171f;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.shop-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--f1-crimson);
+  animation: liveBlink 1.5s ease-in-out infinite;
+}
+
+/* Uniform 5-Column Aligned Pack Grid */
+.gt-packs-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1200px) {
+  .gt-packs-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .gt-packs-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 500px) {
+  .gt-packs-grid-5 { grid-template-columns: 1fr; }
+}
+
+.gt-packs-grid-5 .gt-pack-card {
+  padding: 14px 14px 16px;
+}
+
+.gt-packs-grid-5 .gt-pack-pedestal {
+  height: 224px;
+  min-height: 224px;
+  padding: 14px 8px 10px;
+}
+
+.gt-packs-grid-5 .foil-pouch-stage {
+  width: 132px;
+}
+
+.gt-packs-grid-5 .foil-pouch-img {
+  height: 174px;
+  width: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.gt-packs-grid-5 .gt-pack-desc {
+  min-height: 54px;
+}
+
+/* Vibrant Single-Pack Themed Live Event Showcase */
+.evt-showcase {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #111318;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34);
+  min-height: 520px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 28px;
+  padding: 36px 40px;
+}
+
+@media (max-width: 920px) {
+  .evt-showcase {
+    grid-template-columns: 1fr;
+    padding: 26px 22px;
+  }
+}
+
+.evt-showcase-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  transform: scale(1.03);
+  animation: scapesBreath 26s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.evt-showcase-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(10, 12, 18, 0.88) 0%, rgba(10, 12, 18, 0.56) 55%, rgba(10, 12, 18, 0.82) 100%);
+  pointer-events: none;
+}
+
+.evt-showcase-left, .evt-showcase-right {
+  position: relative;
+  z-index: 2;
+}
+
+.evt-hero-title {
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 1.04;
+  margin: 10px 0 8px;
+  color: #ffffff;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.55);
+}
+
+.evt-pool-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.evt-pool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  font-size: 11.5px;
+  color: #f8fafc;
+}
+
+.evt-pool-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+.evt-pack-box {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink-primary);
+  border-radius: 6px;
+  padding: 20px 22px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  border-top: 4px solid var(--evt-accent, #d4af37);
+}
+
+.evt-pack-box .foil-pouch-stage {
+  width: 162px;
+}
+
+.evt-pack-box .foil-pouch-img {
+  height: 215px;
+  width: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* GT Café Visual Collector Level Gift Cards */
+.cafe-gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1150px) {
+  .cafe-gifts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .cafe-gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.cafe-gift-card {
+  background: var(--surface-cafe);
+  border: 1px solid var(--ikea-rule);
+  border-top: 3px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.22s var(--ease-gt), box-shadow 0.22s var(--ease-gt);
+}
+
+.cafe-gift-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.cafe-gift-card.is-ready   { border-top-color: var(--f1-crimson); background: #ffffff; }
+.cafe-gift-card.is-claimed { border-top-color: var(--gt-emerald); opacity: 0.86; }
+.cafe-gift-card.is-locked  { opacity: 0.92; }
+
+.cafe-gift-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cafe-gift-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+.cafe-gift-status.ready { background: rgba(225, 6, 0, 0.12); color: var(--f1-crimson); }
+.cafe-gift-status.done  { background: rgba(5, 150, 105, 0.12); color: #059669; }
+
+.cafe-gift-stage {
+  height: 116px;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, #eaecef 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cafe-gift-pack-img {
+  height: 96px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.26));
+}
+
+.cafe-credit-ingot {
+  padding: 12px 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #1b1e26 0%, #2d3240 100%);
+  border: 1.5px solid #d4af37;
+  text-align: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+.cafe-credit-cr  { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; color: #f5d77f; }
+.cafe-credit-val { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
+
+.cafe-pick-fan {
+  position: relative;
+  width: 90px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cafe-pick-c {
+  position: absolute;
+  width: 46px;
+  height: 64px;
+  border-radius: 4px;
+  border: 1.5px solid #d4af37;
+  background: linear-gradient(155deg, #3a2e10 0%, #14120c 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.cafe-pick-c.c1 { transform: rotate(-16deg) translateX(-18px); opacity: 0.82; }
+.cafe-pick-c.c3 { transform: rotate(16deg) translateX(18px); opacity: 0.82; }
+.cafe-pick-c.c2 {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f5d77f;
+}
+
+.cafe-btn-claimed {
+  padding: 8px;
+  border-radius: 4px;
+  background: rgba(5, 150, 105, 0.1);
+  color: #059669;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cafe-btn-locked {
+  padding: 8px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--ink-muted);
+  text-align: center;
+  font-size: 12px;
+}
