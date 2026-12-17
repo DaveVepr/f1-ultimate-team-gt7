@@ -7,6 +7,7 @@
 let race = null;
 let raceAnimId = null;
 let lastPitUiSync = 0;
+let pendingRaceGrid = null;
 const FIA_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
 let preRaceStrategy = [
@@ -20,16 +21,81 @@ function getSetupMatch(gp) {
   return Math.max(40, 100 - (aeroDiff + suspDiff) * 5);
 }
 
-/* ==================== PRE-RACE TRACK INTRO CUTSCENE & STRATEGY ==================== */
+function computePendingRaceGrid(gp) {
+  const sq = calculateSquad();
+  const liv = getLivery();
+  const pp = calculatePP();
+  const setupMatch = getSetupMatch(gp);
+  const diff = (typeof DIFFICULTIES !== 'undefined' && DIFFICULTIES[state.difficulty]) || { id: 'pro', name: 'Pro', aiBonus: 2.4, aiErs: true, rewardMult: 1.25 };
+  const seasonDiff = (state.season - 1) * 2.2;
+  const ersAggression = (state.setup.ers - 5) * 0.16;
+
+  const grid = [
+    {
+      uid: 'p_0',
+      wdcKey: sq.d1.id,
+      driver: sq.d1,
+      teamId: 'player',
+      teamName: state.teamName,
+      color: liv.primary,
+      isPlayer: true,
+      slot: 0,
+      effOvr: sq.d1.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
+    },
+    {
+      uid: 'p_1',
+      wdcKey: sq.d2.id,
+      driver: sq.d2,
+      teamId: 'player',
+      teamName: state.teamName,
+      color: liv.primary,
+      isPlayer: true,
+      slot: 1,
+      effOvr: sq.d2.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
+    }
+  ];
+
+  // Keep ALL authentic rival drivers on the grid even if player also owns/races them (e.g. 2x Leclerc allowed!)
+  let rivalIdx = 0;
+  RIVAL_TEAMS.forEach(t => {
+    t.drivers.forEach(dId => {
+      const d = DRIVER_MAP[dId] || DRIVERS[0];
+      const wdcKey = state.lineup.includes(d.id) ? `ai_${d.id}` : d.id;
+      grid.push({
+        uid: `r_${rivalIdx++}`,
+        wdcKey,
+        driver: d,
+        teamId: t.id,
+        teamName: t.name,
+        color: t.color,
+        isPlayer: false,
+        slot: -1,
+        startTyre: Math.random() < 0.35 ? 'S' : 'M',
+        plannedPitLap: 0,
+        pitCompound: 'M',
+        effOvr: d.ovr + (t.carBonus || 0) + diff.aiBonus + seasonDiff
+      });
+    });
+  });
+
+  grid.sort((a, b) => (b.effOvr + Math.random() * 4.2) - (a.effOvr + Math.random() * 4.2));
+  pendingRaceGrid = { gpId: gp.id, diff, grid };
+  return pendingRaceGrid;
+}
+
+/* ==================== PRE-RACE STRATEGY & STARTING TYRES BRIEFING ==================== */
 function openPreRaceCutscene() {
   const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
   if (!gp) return;
+  if (!pendingRaceGrid || pendingRaceGrid.gpId !== gp.id) {
+    computePendingRaceGrid(gp);
+  }
   const maxPitLap = Math.max(2, gp.laps - 1);
   preRaceStrategy = [
     { startTyre: gp.rainChance >= 0.6 ? 'M' : 'S', plannedPitLap: Math.min(maxPitLap, Math.max(2, Math.floor(gp.laps * 0.45))), pitCompound: 'M' },
     { startTyre: 'M', plannedPitLap: Math.min(maxPitLap, Math.max(3, Math.ceil(gp.laps * 0.6))), pitCompound: 'S' }
   ];
-  SoundFX.heroFanfare();
+  SoundFX.chime();
   renderPreRaceCutscene(gp, true);
 }
 
@@ -60,10 +126,17 @@ function setCutscenePitComp(slot, cp) {
 function closePreRaceCutscene() {
   const ov = document.getElementById('preRaceCutsceneOverlay');
   if (ov) ov.classList.add('hidden');
+  if (typeof MusicPlayer !== 'undefined' && MusicPlayer.stopCutsceneTheme) {
+    MusicPlayer.stopCutsceneTheme(true);
+  }
 }
 
 function launchFromCutscene() {
-  closePreRaceCutscene();
+  const ov = document.getElementById('preRaceCutsceneOverlay');
+  if (ov) ov.classList.add('hidden');
+  if (typeof MusicPlayer !== 'undefined' && MusicPlayer.stopCutsceneTheme) {
+    MusicPlayer.stopCutsceneTheme(false);
+  }
   startSeasonRace(preRaceStrategy);
 }
 
@@ -113,9 +186,14 @@ function renderPreRaceCutscene(gp, animateIntro = false) {
           </div>
         </div>
 
-        <button onclick="closePreRaceCutscene()" class="gt-btn gt-btn-dark-ghost" style="height:36px;padding:0 14px;font-size:12.5px">
-          ← Zpět do kalendáře
-        </button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button onclick="document.getElementById('preRaceCutsceneOverlay').classList.add('hidden'); startTrackIntroCutscene(true);" class="gt-btn gt-btn-dark-ghost" style="height:36px;padding:0 14px;font-size:12.5px">
+            ↺ Přehrát intro znovu
+          </button>
+          <button onclick="closePreRaceCutscene()" class="gt-btn gt-btn-dark-ghost" style="height:36px;padding:0 14px;font-size:12.5px">
+            ← Zpět do kalendáře
+          </button>
+        </div>
       </div>
 
       <!-- Center: Animated Circuit Model + Real Statistics & Fun Fact -->
@@ -224,98 +302,44 @@ function renderPreRaceCutscene(gp, animateIntro = false) {
 /* ==================== 20-CAR GRAND PRIX SIMULATOR ==================== */
 function startSeasonRace(strategy = null) {
   const gp = SEASON_CALENDAR[Math.min(SEASON_CALENDAR.length - 1, state.seasonData.round)];
-  const sq = calculateSquad();
-  const liv = getLivery();
-  const pp = calculatePP();
-  const setupMatch = getSetupMatch(gp);
-  const diff = (typeof DIFFICULTIES !== 'undefined' && DIFFICULTIES[state.difficulty]) || { id: 'pro', name: 'Pro', aiBonus: 2.4, aiErs: true, rewardMult: 1.25 };
-  const seasonDiff = (state.season - 1) * 2.2;
-  const ersAggression = (state.setup.ers - 5) * 0.16;
+  const compGrid = (pendingRaceGrid && pendingRaceGrid.gpId === gp.id) ? pendingRaceGrid : computePendingRaceGrid(gp);
+  const diff = compGrid.diff;
   const strat = strategy || preRaceStrategy;
+  const grid = compGrid.grid;
+  pendingRaceGrid = null;
 
-  const grid = [
-    {
-      uid: 'p_0',
-      wdcKey: sq.d1.id,
-      driver: sq.d1,
-      teamId: 'player',
-      color: liv.primary,
-      isPlayer: true,
-      slot: 0,
-      startTyre: strat[0]?.startTyre || 'M',
-      plannedPitLap: strat[0]?.plannedPitLap || 0,
-      pitCompound: strat[0]?.pitCompound || 'M',
-      effOvr: sq.d1.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
-    },
-    {
-      uid: 'p_1',
-      wdcKey: sq.d2.id,
-      driver: sq.d2,
-      teamId: 'player',
-      color: liv.primary,
-      isPlayer: true,
-      slot: 1,
-      startTyre: strat[1]?.startTyre || 'M',
-      plannedPitLap: strat[1]?.plannedPitLap || 0,
-      pitCompound: strat[1]?.pitCompound || 'S',
-      effOvr: sq.d2.ovr + sq.ovrBonus + (pp - 700) * 0.036 + (setupMatch - 75) * 0.11 + ersAggression
-    }
-  ];
-
-  // Keep ALL authentic rival drivers on the grid even if player also owns/races them (e.g. 2x Leclerc allowed!)
-  let rivalIdx = 0;
-  RIVAL_TEAMS.forEach(t => {
-    t.drivers.forEach(dId => {
-      const d = DRIVER_MAP[dId] || DRIVERS[0];
-      const wdcKey = state.lineup.includes(d.id) ? `ai_${d.id}` : d.id;
-      grid.push({
-        uid: `r_${rivalIdx++}`,
-        wdcKey,
-        driver: d,
-        teamId: t.id,
-        color: t.color,
-        isPlayer: false,
-        slot: -1,
-        startTyre: Math.random() < 0.35 ? 'S' : 'M',
-        plannedPitLap: 0,
-        pitCompound: 'M',
-        effOvr: d.ovr + (t.carBonus || 0) + diff.aiBonus + seasonDiff
-      });
-    });
+  const cars = grid.map((item, idx) => {
+    const pStrat = item.isPlayer ? strat[item.slot] : null;
+    return {
+      uid: item.uid,
+      wdcKey: item.wdcKey,
+      id: item.driver.id,
+      code: item.driver.code,
+      fullName: item.driver.name,
+      nat: item.driver.nat,
+      teamId: item.teamId,
+      color: item.color,
+      isPlayer: item.isPlayer,
+      slot: item.slot,
+      ovr: item.effOvr,
+      wetStat: item.driver.stats.des,
+      progress: -idx * 0.011,
+      lap: 1,
+      finished: false,
+      finishTime: 0,
+      bestLap: 999,
+      lapStartTime: 0,
+      tyre: pStrat ? pStrat.startTyre : item.startTyre,
+      tyreLife: 100,
+      ers: 85,
+      ersActive: false,
+      pace: 'norm',
+      pitNext: false,
+      plannedPitLap: pStrat ? (pStrat.plannedPitLap || 0) : 0,
+      pitCompound: pStrat ? pStrat.pitCompound : item.pitCompound,
+      inPitTimer: 0
+    };
   });
-
-  // Qualifying order
-  grid.sort((a, b) => (b.effOvr + Math.random() * 4.2) - (a.effOvr + Math.random() * 4.2));
-
-  const cars = grid.map((item, idx) => ({
-    uid: item.uid,
-    wdcKey: item.wdcKey,
-    id: item.driver.id,
-    code: item.driver.code,
-    fullName: item.driver.name,
-    nat: item.driver.nat,
-    teamId: item.teamId,
-    color: item.color,
-    isPlayer: item.isPlayer,
-    slot: item.slot,
-    ovr: item.effOvr,
-    wetStat: item.driver.stats.des,
-    progress: -idx * 0.011,
-    lap: 1,
-    finished: false,
-    finishTime: 0,
-    bestLap: 999,
-    lapStartTime: 0,
-    tyre: item.startTyre,
-    tyreLife: 100,
-    ers: 85,
-    ersActive: false,
-    pace: 'norm',
-    pitNext: false,
-    plannedPitLap: item.plannedPitLap,
-    pitCompound: item.pitCompound,
-    inPitTimer: 0
-  }));
 
   race = {
     gp,

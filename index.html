@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=20261217c" />
-  <link rel="stylesheet" href="./css/walkout.css?v=20261217c" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261217d" />
+  <link rel="stylesheet" href="./css/walkout.css?v=20261217d" />
 </head>
 <body>
 
@@ -231,7 +231,10 @@
     </div>
   </section>
 
-  <!-- ==================== PRE-RACE CINEMATIC TRACK INTRO CUTSCENE ==================== -->
+  <!-- ==================== 4-ACT EPIC PRE-RACE TRACK INTRO CUTSCENE ==================== -->
+  <div id="trackIntroCutsceneOverlay" class="intro-cutscene-overlay hidden"></div>
+
+  <!-- ==================== PRE-RACE STRATEGY & STARTING TYRES BRIEFING ==================== -->
   <div id="preRaceCutsceneOverlay" class="cutscene-overlay hidden"></div>
 
   <!-- ==================== VIEW 2B: INTERACTIVE 20-CAR GRAND PRIX (DARK TELEMETRY) ==================== -->
@@ -685,19 +688,21 @@
     <audio id="bgm_cafe" src="./assets/audio/gt7-cafe.ogg" preload="auto"></audio>
     <audio id="bgm_paddock" src="./assets/audio/f1-paddock-pulse.mp3" preload="auto"></audio>
     <audio id="bgm_race" src="./assets/audio/f1-race-drive.ogg" preload="auto"></audio>
+    <audio id="bgm_cutscene" src="./assets/audio/f1-cutscene-theme.mp3" preload="auto"></audio>
   </div>
 
   <!-- Ordered Scripts -->
-  <script src="./js/data.js?v=20261217c"></script>
-  <script src="./js/portraits.js?v=20261217c"></script>
-  <script src="./js/pack-art.js?v=20261217c"></script>
-  <script src="./js/event-art.js?v=20261217c"></script>
-  <script src="./js/track-art.js?v=20261217c"></script>
-  <script src="./js/audio.js?v=20261217c"></script>
-  <script src="./js/cards.js?v=20261217c"></script>
-  <script src="./js/walkout.js?v=20261217c"></script>
-  <script src="./js/fut-modes.js?v=20261217c"></script>
-  <script src="./js/race.js?v=20261217c"></script>
-  <script src="./js/app.js?v=20261217c"></script>
+  <script src="./js/data.js?v=20261217d"></script>
+  <script src="./js/portraits.js?v=20261217d"></script>
+  <script src="./js/pack-art.js?v=20261217d"></script>
+  <script src="./js/event-art.js?v=20261217d"></script>
+  <script src="./js/track-art.js?v=20261217d"></script>
+  <script src="./js/audio.js?v=20261217d"></script>
+  <script src="./js/cards.js?v=20261217d"></script>
+  <script src="./js/walkout.js?v=20261217d"></script>
+  <script src="./js/fut-modes.js?v=20261217d"></script>
+  <script src="./js/cutscene.js?v=20261217d"></script>
+  <script src="./js/race.js?v=20261217d"></script>
+  <script src="./js/app.js?v=20261217d"></script>
 </body>
 </html>

@@ -127,7 +127,12 @@ const MusicPlayer = {
     this.selectTrack(next, !autoAdvance);
   },
 
+  cutsceneActive: false,
+  wasPlayingBeforeCutscene: false,
+  cutsceneFadeTimer: null,
+
   setContextMood(mood) {
+    if (this.cutsceneActive) return;
     if (!this.audio || this.manualLock || !this.musicEnabled || this.userPaused) return;
     if (mood === 'race') {
       const idx = this.tracks.findIndex(t => t.id === 'race');
@@ -137,6 +142,43 @@ const MusicPlayer = {
       if (idx !== -1 && this.currentIndex !== idx) this.selectTrack(idx, false);
     } else if (mood === 'menu' && this.tracks[this.currentIndex]?.id === 'race') {
       this.selectTrack(0, false);
+    }
+  },
+
+  startCutsceneTheme() {
+    this.init();
+    const el = document.getElementById('bgm_cutscene');
+    if (!el) return;
+    this.cutsceneActive = true;
+    this.wasPlayingBeforeCutscene = !!(this.audio && !this.audio.paused);
+    if (this.audio && !this.audio.paused) {
+      this.audio.pause();
+    }
+    el.currentTime = 0;
+    el.loop = true;
+    const targetVol = Math.min(1, Math.max(0.24, this.volume * 1.2));
+    el.volume = 0.04;
+    el.play().then(() => {
+      let step = 0;
+      clearInterval(this.cutsceneFadeTimer);
+      this.cutsceneFadeTimer = setInterval(() => {
+        step++;
+        el.volume = Math.min(targetVol, 0.04 + (targetVol - 0.04) * (step / 14));
+        if (step >= 14) clearInterval(this.cutsceneFadeTimer);
+      }, 45);
+    }).catch(() => {});
+  },
+
+  stopCutsceneTheme(resumeMenuMusic = true) {
+    this.cutsceneActive = false;
+    clearInterval(this.cutsceneFadeTimer);
+    const el = document.getElementById('bgm_cutscene');
+    if (el && !el.paused) {
+      el.pause();
+      el.currentTime = 0;
+    }
+    if (resumeMenuMusic && this.wasPlayingBeforeCutscene && this.musicEnabled && !this.userPaused && this.audio) {
+      this.audio.play().catch(() => {});
     }
   },
 
